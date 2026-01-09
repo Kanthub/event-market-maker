@@ -1,10 +1,10 @@
 RRM_ABI_ARTIFACT := ./abis/ReferralRewardManager.sol/ReferralRewardManager.json
 
-event-services:
-	env GO111MODULE=on go build -v $(LDFLAGS) ./cmd/event-services
+market-maker:
+	env GO111MODULE=on go build -v $(LDFLAGS) ./cmd/market-maker
 
 clean:
-	rm event-services
+	rm market-maker
 
 test:
 	go test -v ./...
@@ -31,7 +31,7 @@ binding-rrm:
 		rm $(temp)
 
 .PHONY: \
-	event-services \
+	market-maker \
 	bindings \
 	binding-rrm \
 	clean \

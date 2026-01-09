@@ -3,7 +3,7 @@ package service
 import (
 	"fmt"
 
-	"github.com/multimarket-labs/event-services/services/api/models"
+	"github.com/dapplink-labs/event-market-maker/services/api/models"
 )
 
 func (h *HandlerSvc) GenerateTOTP(req models.GenerateTOTPRequest) (*models.GenerateTOTPResponse, error) {

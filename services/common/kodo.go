@@ -10,7 +10,7 @@ import (
 	"github.com/qiniu/go-sdk/v7/auth/qbox"
 	"github.com/qiniu/go-sdk/v7/storage"
 
-	"github.com/multimarket-labs/event-services/config"
+	"github.com/dapplink-labs/event-market-maker/config"
 )
 
 type KodoService struct {

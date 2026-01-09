@@ -6,7 +6,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/multimarket-labs/event-services/services/api/models/backend"
+	"github.com/dapplink-labs/event-market-maker/services/api/models/backend"
 )
 
 func (rs *Routes) AdminAuthListHandler(w http.ResponseWriter, req *http.Request) {

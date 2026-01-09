@@ -7,7 +7,7 @@ import (
 
 	"github.com/urfave/cli/v2"
 
-	"github.com/multimarket-labs/event-services/common/opio"
+	"github.com/dapplink-labs/event-market-maker/common/opio"
 )
 
 type Lifecycle interface {

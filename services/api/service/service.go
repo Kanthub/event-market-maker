@@ -1,12 +1,12 @@
 package service
 
 import (
-	"github.com/multimarket-labs/event-services/database"
-	"github.com/multimarket-labs/event-services/database/backend"
-	"github.com/multimarket-labs/event-services/services/api/models"
-	backend2 "github.com/multimarket-labs/event-services/services/api/models/backend"
-	"github.com/multimarket-labs/event-services/services/api/validator"
-	"github.com/multimarket-labs/event-services/services/common"
+	"github.com/dapplink-labs/event-market-maker/database"
+	"github.com/dapplink-labs/event-market-maker/database/backend"
+	"github.com/dapplink-labs/event-market-maker/services/api/models"
+	backend2 "github.com/dapplink-labs/event-market-maker/services/api/models/backend"
+	"github.com/dapplink-labs/event-market-maker/services/api/validator"
+	common2 "github.com/dapplink-labs/event-market-maker/services/common"
 )
 
 type Service interface {
@@ -38,24 +38,22 @@ type HandlerSvc struct {
 	db                   *database.DB
 	backendAdminDB       backend.AdminDB
 	backendAuthDB        backend.AuthDB
-	emailService         *common.EmailService
-	smsService           *common.SMSService
-	authenticatorService *common.AuthenticatorService
-	verificationManager  *common.VerificationCodeManager
-	siweVerifier         *common.SIWEVerifier
-	kodoService          *common.KodoService
-	s3Service            *common.S3Service
+	emailService         *common2.EmailService
+	authenticatorService *common2.AuthenticatorService
+	verificationManager  *common2.VerificationCodeManager
+	siweVerifier         *common2.SIWEVerifier
+	kodoService          *common2.KodoService
+	s3Service            *common2.S3Service
 	jwtSecret            string
 }
 
 func New(v *validator.Validator,
 	db *database.DB,
 	backendUserDB backend.AdminDB,
-	emailService *common.EmailService,
-	smsService *common.SMSService,
-	authenticatorService *common.AuthenticatorService,
-	kodoService *common.KodoService,
-	s3Service *common.S3Service,
+	emailService *common2.EmailService,
+	authenticatorService *common2.AuthenticatorService,
+	kodoService *common2.KodoService,
+	s3Service *common2.S3Service,
 	jwtSecret string,
 	domain string,
 ) Service {
@@ -65,12 +63,11 @@ func New(v *validator.Validator,
 		backendAdminDB:       backendUserDB,
 		backendAuthDB:        db.BackendAuth,
 		emailService:         emailService,
-		smsService:           smsService,
 		authenticatorService: authenticatorService,
-		verificationManager:  common.NewVerificationCodeManager(),
+		verificationManager:  common2.NewVerificationCodeManager(),
 		kodoService:          kodoService,
 		s3Service:            s3Service,
-		siweVerifier:         common.NewSIWEVerifier(jwtSecret, domain),
+		siweVerifier:         common2.NewSIWEVerifier(jwtSecret, domain),
 		jwtSecret:            jwtSecret,
 	}
 }

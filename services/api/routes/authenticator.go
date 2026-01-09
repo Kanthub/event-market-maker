@@ -6,7 +6,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/multimarket-labs/event-services/services/api/models"
+	"github.com/dapplink-labs/event-market-maker/services/api/models"
 )
 
 // GenerateTOTPHandler godoc

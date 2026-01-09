@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multimarket-labs/event-services/config"
+	"github.com/dapplink-labs/event-market-maker/config"
 )
 
 type EmailMessage struct {

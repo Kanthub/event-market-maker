@@ -11,10 +11,6 @@ type CacheTTL struct {
 	cache *ristretto.Cache[string, any]
 }
 
-// NewCache 初始化缓存
-// numCounters: 需要计数的 key 数量（10x capacity 作为推荐值）
-// maxCost: 最大缓存大小（可以用字节数，也可以用抽象“成本”）
-// bufferItems: 并发写缓冲大小（推荐 64 或 128）
 func NewCache(numCounters int64, maxCost int64, bufferItems int64) (*CacheTTL, error) {
 	cache, err := ristretto.NewCache(&ristretto.Config[string, any]{
 		NumCounters: numCounters,

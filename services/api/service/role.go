@@ -7,8 +7,8 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 	"gorm.io/gorm"
 
-	"github.com/multimarket-labs/event-services/database/backend"
-	backend2 "github.com/multimarket-labs/event-services/services/api/models/backend"
+	"github.com/dapplink-labs/event-market-maker/database/backend"
+	backend2 "github.com/dapplink-labs/event-market-maker/services/api/models/backend"
 )
 
 // GetRoleList 获取角色列表

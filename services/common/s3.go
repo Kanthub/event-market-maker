@@ -13,7 +13,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 
-	appconfig "github.com/multimarket-labs/event-services/config"
+	appconfig "github.com/dapplink-labs/event-market-maker/config"
 )
 
 type S3Service struct {

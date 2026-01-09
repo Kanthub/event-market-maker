@@ -10,9 +10,9 @@ import (
 	"gorm.io/gorm"
 	"path/filepath"
 
-	"github.com/multimarket-labs/event-services/common/retry"
-	"github.com/multimarket-labs/event-services/config"
-	"github.com/multimarket-labs/event-services/database/backend"
+	"github.com/dapplink-labs/event-market-maker/common/retry"
+	"github.com/dapplink-labs/event-market-maker/config"
+	"github.com/dapplink-labs/event-market-maker/database/backend"
 )
 
 type DB struct {

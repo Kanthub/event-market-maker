@@ -3,10 +3,9 @@ package common
 import (
 	"errors"
 	"fmt"
+	"github.com/golang-jwt/jwt/v4"
 	"strings"
 	"time"
-
-	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/ethereum/go-ethereum/common"

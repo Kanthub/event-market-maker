@@ -11,19 +11,18 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/multimarket-labs/event-services/services/api/validator"
-
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 
-	"github.com/multimarket-labs/event-services/common/httputil"
-	"github.com/multimarket-labs/event-services/config"
-	"github.com/multimarket-labs/event-services/database"
-	"github.com/multimarket-labs/event-services/services/api/routes"
-	"github.com/multimarket-labs/event-services/services/api/service"
-	common2 "github.com/multimarket-labs/event-services/services/common"
+	"github.com/dapplink-labs/event-market-maker/common/httputil"
+	"github.com/dapplink-labs/event-market-maker/config"
+	"github.com/dapplink-labs/event-market-maker/database"
+	"github.com/dapplink-labs/event-market-maker/services/api/routes"
+	"github.com/dapplink-labs/event-market-maker/services/api/service"
+	"github.com/dapplink-labs/event-market-maker/services/api/validator"
+	common2 "github.com/dapplink-labs/event-market-maker/services/common"
 )
 
 const (
@@ -87,11 +86,6 @@ func (a *API) initRouter(ctx context.Context, cfg *config.Config) {
 		log.Error("failed to create email service", "err", err)
 	}
 
-	smsService, err := common2.NewSMSService(&cfg.SMSConfig)
-	if err != nil {
-		log.Error("failed to create sms service", "err", err)
-	}
-
 	authenticatorService := common2.NewAuthenticatorService("PHOENIX")
 
 	var kodoService *common2.KodoService
@@ -114,7 +108,7 @@ func (a *API) initRouter(ctx context.Context, cfg *config.Config) {
 		}
 	}
 
-	svc := service.New(v, a.db, a.db.BackendAdmin, emailService, smsService, authenticatorService, kodoService, s3Service, cfg.JWTSecret, cfg.Domain)
+	svc := service.New(v, a.db, a.db.BackendAdmin, emailService, authenticatorService, kodoService, s3Service, cfg.JWTSecret, cfg.Domain)
 	apiRouter := chi.NewRouter()
 	h := routes.NewRoutes(apiRouter, svc)
 

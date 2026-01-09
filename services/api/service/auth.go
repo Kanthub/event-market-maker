@@ -4,9 +4,9 @@ import (
 	"errors"
 	"time"
 
+	backend "github.com/dapplink-labs/event-market-maker/database/backend"
+	backend2 "github.com/dapplink-labs/event-market-maker/services/api/models/backend"
 	"github.com/ethereum/go-ethereum/log"
-	backend "github.com/multimarket-labs/event-services/database/backend"
-	backend2 "github.com/multimarket-labs/event-services/services/api/models/backend"
 )
 
 func (h *HandlerSvc) AdminAuthList(req backend2.AuthListRequest) (*backend2.AuthListResponse, error) {

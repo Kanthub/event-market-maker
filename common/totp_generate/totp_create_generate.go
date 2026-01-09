@@ -1,4 +1,4 @@
-package totpGenerate
+package totp_generate
 
 import (
 	"bytes"

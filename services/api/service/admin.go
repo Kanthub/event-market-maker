@@ -8,8 +8,8 @@ import (
 
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/multimarket-labs/event-services/cache"
-	"github.com/multimarket-labs/event-services/services/api/models/backend"
+	"github.com/dapplink-labs/event-market-maker/cache"
+	"github.com/dapplink-labs/event-market-maker/services/api/models/backend"
 )
 
 func (h *HandlerSvc) AdminUserLogin(req backend.AdminLoginRequest) (*backend.AdminLoginResponse, error) {

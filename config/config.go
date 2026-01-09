@@ -10,40 +10,31 @@ import (
 )
 
 type Config struct {
-	Migrations                string       `yaml:"migrations"`
-	RPCs                      []*RPC       `yaml:"rpcs"`
-	MasterDB                  DBConfig     `yaml:"master_db"`
-	SlaveDB                   DBConfig     `yaml:"slave_db"`
-	SlaveDbEnable             bool         `yaml:"slave_db_enable"`
-	ApiCacheEnable            bool         `yaml:"api_cache_enable"`
-	CacheConfig               CacheConfig  `yaml:"cache_config"`
-	RpcServer                 ServerConfig `yaml:"rpc_server"`
-	MetricsServer             ServerConfig `yaml:"metrics_server"`
-	HttpServer                ServerConfig `yaml:"http_server"`
-	WebsocketServer           ServerConfig `yaml:"websocket_server"`
-	EmailConfig               EmailConfig  `yaml:"email_config"`
-	SMSConfig                 SMSConfig    `yaml:"sms_config"`
-	MinioConfig               MinioConfig  `yaml:"minio_config"`
-	KodoConfig                KodoConfig   `yaml:"kodo_config"`
-	S3Config                  S3Config     `yaml:"s3_config"`
-	CORSAllowedOrigins        string       `yaml:"cors_allowed_origins"`
-	JWTSecret                 string       `yaml:"jwt_secret"`
-	Domain                    string       `yaml:"domain"`
-	PrivateKey                string       `yaml:"private_key"`
-	NumConfirmations          uint64       `yaml:"num_confirmations"`
-	SafeAbortNonceTooLowCount uint64       `yaml:"safe_abort_nonce_too_low_count"`
-	CallerAddress             string       `yaml:"caller_address"`
+	Migrations         string       `yaml:"migrations"`
+	Exchanges          []*Exchange  `yaml:"exchanges"`
+	MasterDB           DBConfig     `yaml:"master_db"`
+	SlaveDB            DBConfig     `yaml:"slave_db"`
+	SlaveDbEnable      bool         `yaml:"slave_db_enable"`
+	ApiCacheEnable     bool         `yaml:"api_cache_enable"`
+	RedisConfig        RedisConfig  `yaml:"redis_config"`
+	CacheConfig        CacheConfig  `yaml:"cache_config"`
+	RpcServer          ServerConfig `yaml:"rpc_server"`
+	MetricsServer      ServerConfig `yaml:"metrics_server"`
+	HttpServer         ServerConfig `yaml:"http_server"`
+	WebsocketServer    ServerConfig `yaml:"websocket_server"`
+	MinioConfig        MinioConfig  `yaml:"minio_config"`
+	KodoConfig         KodoConfig   `yaml:"kodo_config"`
+	S3Config           S3Config     `yaml:"s3_config"`
+	EmailConfig        EmailConfig  `yaml:"email_config"`
+	CORSAllowedOrigins string       `yaml:"cors_allowed_origins"`
+	JWTSecret          string       `yaml:"jwt_secret"`
+	Domain             string       `yaml:"domain"`
 }
 
-type ChainScannerConfig struct {
-	RpcUrl        string `yaml:"rpc_url"`
-	ConsumerToken string `yaml:"consumer_token"`
-}
-
-type WalletSignConfig struct {
-	RpcUrl        string `yaml:"rpc_url"`
-	ConsumerToken string `yaml:"consumer_token"`
-	ChainName     string `yaml:"chain_name"`
+type RedisConfig struct {
+	Address  string
+	Password string
+	DB       int
 }
 
 type DBConfig struct {
@@ -62,14 +53,6 @@ type EmailConfig struct {
 	FromName     string `yaml:"from_name"`     // 发件人名称
 	FromEmail    string `yaml:"from_email"`    // 发件人邮箱
 	UseSSL       bool   `yaml:"use_ssl"`       // 是否使用SSL/TLS
-}
-
-type SMSConfig struct {
-	AccessKeyId     string `yaml:"access_key_id"`     // 阿里云AccessKeyId
-	AccessKeySecret string `yaml:"access_key_secret"` // 阿里云AccessKeySecret
-	SignName        string `yaml:"sign_name"`         // 短信签名
-	TemplateCode    string `yaml:"template_code"`     // 短信模板代码
-	Endpoint        string `yaml:"endpoint"`          // 短信服务端点
 }
 
 type MinioConfig struct {
@@ -113,14 +96,9 @@ type S3Config struct {
 	UsePathStyle bool   `yaml:"use_path_style"`
 }
 
-type RPC struct {
-	RpcUrl    string   `yaml:"rpc_url"`
-	ChainId   uint64   `yaml:"chain_id"`
-	Contracts Contract `yaml:"contracts"`
-}
-
-type Contract struct {
-	ReferralRewardManager string `yaml:"referral_reward_manager"`
+type Exchange struct {
+	ApiUrl string `yaml:"api_url"`
+	ApiKey string `yaml:"api_key"`
 }
 
 func New(path string) (*Config, error) {

@@ -2,13 +2,13 @@ package routes
 
 import (
 	"fmt"
+	"github.com/go-chi/chi/v5"
 	"net/http"
 	"strings"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/golang-jwt/jwt/v4"
 
-	"github.com/multimarket-labs/event-services/services/api/service"
+	"github.com/dapplink-labs/event-market-maker/services/api/service"
 )
 
 var (

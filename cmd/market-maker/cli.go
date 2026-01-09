@@ -1,4 +1,4 @@
-package main
+package market_maker
 
 import (
 	"context"
