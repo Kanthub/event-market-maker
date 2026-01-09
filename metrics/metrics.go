@@ -7,69 +7,55 @@ import (
 )
 
 type MarketMakerMetricer interface {
-	RecordChainBlockHeight(chainId string, height *big.Int)
-	RecordEventBlockHeight(chainId string, height *big.Int)
-	RecordNativeTokenBalance(chainId string, balance *big.Int)
-	RecordChainAddressNonce(chainId string, nonce *big.Int)
+	RecordTotalOrder(num *big.Int)
+	RecordEventOrder(num *big.Int)
+	RecordOptionOrder(num *big.Int)
 }
 
 type MarketMakerMetrics struct {
-	chainBlockHeight   *prometheus.GaugeVec
-	eventBlockHeight   *prometheus.GaugeVec
-	nativeTokenBalance *prometheus.GaugeVec
-	chainAddressNonce  *prometheus.GaugeVec
+	totalOrder  *prometheus.GaugeVec
+	eventOrder  *prometheus.GaugeVec
+	optionOrder *prometheus.GaugeVec
 }
 
 func NewMarketMakerMetrics(registry *prometheus.Registry, subsystem string) *MarketMakerMetrics {
-	chainBlockHeight := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name:      "chain_block_height",
-		Help:      "Different chain block height",
+	totalOrder := prometheus.NewGaugeVec(prometheus.GaugeOpts{
+		Name:      "total_order",
+		Help:      "Total order num",
 		Subsystem: subsystem,
-	}, []string{"chain_id"})
+	}, []string{"market_maker"})
 
-	eventBlockHeight := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name:      "event_block_height",
-		Help:      "Different chain event block height",
+	eventOrder := prometheus.NewGaugeVec(prometheus.GaugeOpts{
+		Name:      "event_order",
+		Help:      "Total event order",
 		Subsystem: subsystem,
-	}, []string{"chain_id"})
+	}, []string{"market_maker"})
 
-	nativeTokenBalance := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name:      "native_token_balance",
-		Help:      "Different chain native token balance",
+	optionOrder := prometheus.NewGaugeVec(prometheus.GaugeOpts{
+		Name:      "option_order",
+		Help:      "Total option order",
 		Subsystem: subsystem,
-	}, []string{"chain_id"})
+	}, []string{"market_maker"})
 
-	chainAddressNonce := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name:      "chain_address_nonce",
-		Help:      "Different chain address nonce",
-		Subsystem: subsystem,
-	}, []string{"chain_id"})
-
-	registry.MustRegister(chainBlockHeight)
-	registry.MustRegister(eventBlockHeight)
-	registry.MustRegister(nativeTokenBalance)
-	registry.MustRegister(chainAddressNonce)
+	registry.MustRegister(totalOrder)
+	registry.MustRegister(eventOrder)
+	registry.MustRegister(optionOrder)
 
 	return &MarketMakerMetrics{
-		chainBlockHeight:   chainBlockHeight,
-		eventBlockHeight:   eventBlockHeight,
-		nativeTokenBalance: nativeTokenBalance,
-		chainAddressNonce:  chainAddressNonce,
+		totalOrder:  totalOrder,
+		eventOrder:  eventOrder,
+		optionOrder: optionOrder,
 	}
 }
 
-func (rm *MarketMakerMetrics) RecordChainBlockHeight(chainId string, height *big.Int) {
-	rm.chainBlockHeight.WithLabelValues(chainId).Set(float64(height.Uint64()))
+func (rm *MarketMakerMetrics) RecordTotalOrder(describe string, totalOrder *big.Int) {
+	rm.totalOrder.WithLabelValues(describe).Set(float64(totalOrder.Uint64()))
 }
 
-func (rm *MarketMakerMetrics) RecordEventBlockHeight(chainId string, height *big.Int) {
-	rm.eventBlockHeight.WithLabelValues(chainId).Set(float64(height.Uint64()))
+func (rm *MarketMakerMetrics) RecordEventOrder(describe string, eventOrder *big.Int) {
+	rm.eventOrder.WithLabelValues(describe).Set(float64(eventOrder.Uint64()))
 }
 
-func (rm *MarketMakerMetrics) RecordNativeTokenBalance(chainId string, balance *big.Int) {
-	rm.nativeTokenBalance.WithLabelValues(chainId).Set(float64(balance.Uint64()))
-}
-
-func (rm *MarketMakerMetrics) RecordChainAddressNonce(chainId string, nonce *big.Int) {
-	rm.chainAddressNonce.WithLabelValues(chainId).Set(float64(nonce.Uint64()))
+func (rm *MarketMakerMetrics) RecordOptionOrder(describe string, optionOrder *big.Int) {
+	rm.optionOrder.WithLabelValues(describe).Set(float64(optionOrder.Uint64()))
 }
