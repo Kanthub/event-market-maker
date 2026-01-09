@@ -9,7 +9,7 @@ import (
 )
 
 type Admin struct {
-	ID         int64     `gorm:"primaryKey;column:id" json:"id"`
+	Guid       string    `gorm:"primaryKey;column:guid" json:"guid"`
 	LoginName  string    `gorm:"type:varchar(32);not null;unique" json:"login_name"` // 登录名
 	RealName   string    `gorm:"type:varchar(32);unique" json:"real_name"`           // 真实姓名
 	Password   string    `gorm:"type:varchar(100);not null" json:"password"`         // 密码(加密后)
@@ -31,7 +31,7 @@ func (Admin) TableName() string {
 }
 
 type AdminView interface {
-	GetByID(id int64) (*Admin, error)
+	GetByGUID(guid string) (*Admin, error)
 	GetByStatus(status int) ([]*Admin, error)
 	GetByLoginName(loginName string) (*Admin, error)
 	GetAdminList(page, pageSize int, filters map[string]interface{}) ([]*Admin, int64, error)
@@ -69,10 +69,10 @@ func (db *adminDB) StoreAdmins(admins []*Admin) error {
 	return nil
 }
 
-func (db *adminDB) GetByID(id int64) (*Admin, error) {
+func (db *adminDB) GetByGUID(guid string) (*Admin, error) {
 	var admin Admin
-	if err := db.gorm.First(&admin, id).Error; err != nil {
-		log.Error("GetByID error:", err)
+	if err := db.gorm.Where("guid = ?", guid).First(&admin).Error; err != nil {
+		log.Error("GetByGUID error", "guid", guid, "err", err)
 		return nil, err
 	}
 	return &admin, nil
@@ -150,7 +150,7 @@ func (db *adminDB) UpdateAdmin(id int64, updates map[string]interface{}) error {
 		return fmt.Errorf("updates is empty")
 	}
 
-	updates["update_time"] = time.Now()
+	updates["update_time"] = time.Now().Truncate(time.Second)
 
 	if err := db.gorm.Model(&Admin{}).Where("id = ?", id).Updates(updates).Error; err != nil {
 		log.Error("UpdateAdmin error:", err)

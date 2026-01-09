@@ -26,8 +26,8 @@ create table if not exists sys_log (
     user_id       UINT256 DEFAULT 0,
     order_number  VARCHAR(64) DEFAULT '',
     op            SMALLINT DEFAULT -1,       -- 操作类型(0添加;1编辑)
-    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at    TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_syslog_cate ON sys_log (cate);
 CREATE INDEX idx_syslog_status ON sys_log (status);
@@ -37,7 +37,7 @@ create table if not exists auth (
     guid         TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
     auth_name    VARCHAR(255) DEFAULT '',  -- 权限名称
     auth_url     VARCHAR(255) DEFAULT '',  -- 权限路径/接口地址
-    user_id      INT DEFAULT 0,            -- 所属用户/管理员ID
+    user_id      VARCHAR(100)  NOT NULL,    -- 所属用户/管理员ID
     pid          INT DEFAULT 0,            -- 父级权限ID
     sort         INT DEFAULT 0,            -- 排序
     icon         VARCHAR(255) DEFAULT '',  -- 图标
@@ -45,8 +45,8 @@ create table if not exists auth (
     status       INT DEFAULT 1,            -- 状态(1启用;0禁用)
     create_id    INT DEFAULT 0,            -- 创建人ID
     update_id    INT DEFAULT 0,            -- 修改人ID
-    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at   TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_auth_user_id   ON auth (user_id);
 CREATE INDEX idx_auth_pid       ON auth (pid);
@@ -60,14 +60,14 @@ create table if not exists role (
     status       INT DEFAULT 1,           -- 状态(1 启用; 0 禁用) --
     create_id    INT DEFAULT 0,           -- 创建人ID --
     update_id    INT DEFAULT 0,           -- 修改人ID --
-    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at   TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_role_role_name ON role (role_name);
 
 create table if not exists role_auth (
-    auth_id  INT NOT NULL,
-    role_id  UINT256 NOT NULL,
+    auth_id  VARCHAR(100) NOT NULL,
+    role_id  VARCHAR(100) NOT NULL,
     PRIMARY KEY (auth_id, role_id)
 );
 CREATE INDEX idx_role_auth_role_id ON role_auth (role_id);
@@ -86,8 +86,8 @@ create table if not exists admin (
     status        INT DEFAULT 1,                  -- 状态(1 启用;0 禁用) --
     create_id     INT DEFAULT 0,                  -- 创建人 --
     update_id     INT DEFAULT 0,                  -- 修改人 --
-    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at    TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_admin_status ON admin (status);
 CREATE INDEX idx_admin_create_id ON admin (create_id);
@@ -100,8 +100,8 @@ CREATE TABLE exchange(
     config             JSONB,
     market_type        INT NOT NULL DEFAULT 1,
     status             VARCHAR(100) NOT NULL DEFAULT 'ACTIVE',
-    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at    TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_exchange_guid ON admin (guid);
 
@@ -110,8 +110,8 @@ CREATE TABLE option(
     name                VARCHAR(100) NOT NULL UNIQUE,
     status              VARCHAR(100) NOT NULL DEFAULT 'ACTIVE',
     close_at            TIMESTAMP,
-    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_option_guid ON option(guid);
 
@@ -126,8 +126,8 @@ CREATE TABLE sub_option(
     status              VARCHAR(100) NOT NULL DEFAULT 'ACTIVE',
     close_at            TIMESTAMP,
     category            INT NOT NULL DEFAULT 1,
-    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_sub_option_guid ON sub_option(guid);
 
@@ -158,8 +158,8 @@ CREATE TABLE IF NOT EXISTS border (
     policy_cls_name    VARCHAR(128) NOT NULL DEFAULT '',
     policy_status      VARCHAR(64) NOT NULL DEFAULT 'INIT',
     policy_name        VARCHAR(100) NULL,
-    created_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at         TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at         TIMESTAMP(0) NOT NULL DEFAULT NOW()
  );
 
 CREATE TABLE IF NOT EXISTS dust_orders (
@@ -170,8 +170,8 @@ CREATE TABLE IF NOT EXISTS dust_orders (
     size            NUMERIC(38, 18) NOT NULL DEFAULT 0,
     status          VARCHAR(100) NOT NULL DEFAULT 'PENDING',
     info            JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at      TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_dust_orders_status ON dust_orders(status);
 
@@ -195,8 +195,8 @@ CREATE TABLE IF NOT EXISTS trade_orders (
     status              VARCHAR(100) NOT NULL DEFAULT 'created',
     request_id          VARCHAR(128) NOT NULL UNIQUE,
     info                JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_orders_parent ON trade_orders(parent_order_guid);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_orders_request_id ON trade_orders(request_id);
@@ -230,8 +230,8 @@ CREATE TABLE IF NOT EXISTS sub_orders(
     trade_type          VARCHAR(64),
     trade_amount        NUMERIC(38, 18),
     policy_cls_name     VARCHAR(128) NOT NULL DEFAULT '',
-    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_sub_orders_parent ON sub_orders(parent_order_guid);
 CREATE INDEX IF NOT EXISTS idx_sub_orders_status ON sub_orders(status);
@@ -260,8 +260,8 @@ CREATE TABLE stat_order (
     calculated_risk       VARCHAR(100) NOT NULL DEFAULT 'uncalculate',
     finished_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     normal_at             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    created_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at            TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at            TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_stat_order_finished_at ON stat_order(finished_at);
 
@@ -278,8 +278,8 @@ CREATE TABLE fiat_snapshot (
     slot_price_inp        NUMERIC(32,16) NOT NULL DEFAULT 0,
     slot_order_fee_inp    NUMERIC(32,16) NOT NULL DEFAULT 0,
     total_pos_remove_inp  NUMERIC(32,16) NOT NULL DEFAULT 0,
-    created_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at            TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at            TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_fiat_snapshot_period ON fiat_snapshot(period);
 
@@ -302,8 +302,8 @@ CREATE TABLE IF NOT EXISTS assets_debt_snapshots (
     total_assets            NUMERIC(38, 18) NOT NULL DEFAULT 0,
     total_debts             NUMERIC(38, 18) NOT NULL DEFAULT 0,
     assets_debts            NUMERIC(38, 18) NOT NULL DEFAULT 0,
-    created_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at              TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at              TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_block ON assets_debt_snapshots(block_mark);
 CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_coin ON assets_debt_snapshots(option_guid);
@@ -320,8 +320,8 @@ CREATE TABLE IF NOT EXISTS assets_debt_daily (
     total_debts         NUMERIC(38, 18) NOT NULL DEFAULT 0,
     assets_debts        NUMERIC(38, 18) NOT NULL DEFAULT 0,
     status              VARCHAR(100) NOT NULL DEFAULT 'unconfirmed',
-    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_assets_debt_daily_mark_coin ON assets_debt_daily(daily_mark, option_guid);
 CREATE INDEX IF NOT EXISTS idx_assets_debt_daily_status ON assets_debt_daily(status);
@@ -333,8 +333,8 @@ CREATE TABLE IF NOT EXISTS period_profit (
     gain_loss           DECIMAL(32,16) NOT NULL DEFAULT 0,
     profit_type         VARCHAR(64) NOT NULL DEFAULT 'daily',
     status              VARCHAR(64) NOT NULL DEFAULT 'unconfirmed',
-    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at          TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_period_profit_period_time_mark ON period_profit(period_time_mark);
 
@@ -348,8 +348,8 @@ CREATE TABLE IF NOT EXISTS profit_settle_record (
     collected_income   DECIMAL(32,16) NOT NULL DEFAULT 0,
     collectable_income DECIMAL(32,16) NOT NULL DEFAULT 0,
     status             VARCHAR(64) NOT NULL DEFAULT 'confirmed',
-    created_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at         TIMESTAMP(0) NOT NULL DEFAULT NOW(),
+    updated_at         TIMESTAMP(0) NOT NULL DEFAULT NOW()
 );
 CREATE INDEX idx_profit_settle_record_cycle ON profit_settle_record(cycle);
 

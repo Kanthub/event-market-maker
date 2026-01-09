@@ -2,7 +2,6 @@ package service
 
 import (
 	"errors"
-	"time"
 
 	backend "github.com/dapplink-labs/event-market-maker/database/backend"
 	backend2 "github.com/dapplink-labs/event-market-maker/services/api/models/backend"
@@ -26,7 +25,7 @@ func (h *HandlerSvc) AdminAuthList(req backend2.AuthListRequest) (*backend2.Auth
 	if req.AuthUrl != "" {
 		filters["auth_url"] = req.AuthUrl
 	}
-	if req.UserID > 0 {
+	if req.UserID != "" {
 		filters["user_id"] = req.UserID
 	}
 	if req.Pid > 0 {
@@ -48,19 +47,19 @@ func (h *HandlerSvc) AdminAuthList(req backend2.AuthListRequest) (*backend2.Auth
 	authList := make([]*backend2.AuthInfo, 0, len(list))
 	for _, auth := range list {
 		authList = append(authList, &backend2.AuthInfo{
-			ID:         auth.ID,
-			AuthName:   auth.AuthName,
-			AuthUrl:    auth.AuthUrl,
-			UserID:     auth.UserID,
-			Pid:        auth.Pid,
-			Sort:       auth.Sort,
-			Icon:       auth.Icon,
-			IsShow:     auth.IsShow,
-			Status:     auth.Status,
-			CreateID:   auth.CreateID,
-			UpdateID:   auth.UpdateID,
-			CreateTime: auth.CreateTime,
-			UpdateTime: auth.UpdateTime,
+			AuthID:    auth.Guid,
+			AuthName:  auth.AuthName,
+			AuthUrl:   auth.AuthUrl,
+			UserID:    auth.UserID,
+			Pid:       auth.Pid,
+			Sort:      auth.Sort,
+			Icon:      auth.Icon,
+			IsShow:    auth.IsShow,
+			Status:    auth.Status,
+			CreateID:  auth.CreateID,
+			UpdateID:  auth.UpdateID,
+			CreatedAt: auth.CreatedAt.Unix(),
+			UpdatedAt: auth.UpdatedAt.Unix(),
 		})
 	}
 
@@ -83,17 +82,15 @@ func (h *HandlerSvc) AdminAuthCreate(req backend2.AuthCreateRequest) (*backend2.
 	}
 
 	auth := &backend.Auth{
-		AuthName:   req.AuthName,
-		AuthUrl:    req.AuthUrl,
-		UserID:     req.UserID,
-		Pid:        req.Pid,
-		Sort:       req.Sort,
-		Icon:       req.Icon,
-		IsShow:     req.IsShow,
-		Status:     req.Status,
-		CreateID:   req.CreateID,
-		CreateTime: time.Now().Unix(),
-		UpdateTime: time.Now().Unix(),
+		AuthName: req.AuthName,
+		AuthUrl:  req.AuthUrl,
+		UserID:   req.UserID,
+		Pid:      req.Pid,
+		Sort:     req.Sort,
+		Icon:     req.Icon,
+		IsShow:   req.IsShow,
+		Status:   req.Status,
+		CreateID: req.CreateID,
 	}
 
 	if auth.Status == 0 {
@@ -115,35 +112,28 @@ func (h *HandlerSvc) AdminAuthCreate(req backend2.AuthCreateRequest) (*backend2.
 		Success: true,
 		Message: "create auth success",
 		Auth: &backend2.AuthInfo{
-			ID:         auth.ID,
-			AuthName:   auth.AuthName,
-			AuthUrl:    auth.AuthUrl,
-			UserID:     auth.UserID,
-			Pid:        auth.Pid,
-			Sort:       auth.Sort,
-			Icon:       auth.Icon,
-			IsShow:     auth.IsShow,
-			Status:     auth.Status,
-			CreateID:   auth.CreateID,
-			UpdateID:   auth.UpdateID,
-			CreateTime: auth.CreateTime,
-			UpdateTime: auth.UpdateTime,
+			AuthID:    auth.Guid,
+			AuthName:  auth.AuthName,
+			AuthUrl:   auth.AuthUrl,
+			UserID:    auth.UserID,
+			Pid:       auth.Pid,
+			Sort:      auth.Sort,
+			Icon:      auth.Icon,
+			IsShow:    auth.IsShow,
+			Status:    auth.Status,
+			CreateID:  auth.CreateID,
+			UpdateID:  auth.UpdateID,
+			CreatedAt: auth.CreatedAt.Unix(),
+			UpdatedAt: auth.UpdatedAt.Unix(),
 		},
 	}, nil
 }
 
 func (h *HandlerSvc) AdminAuthUpdate(req backend2.AuthUpdateRequest) (*backend2.AuthUpdateResponse, error) {
-	if req.ID <= 0 {
-		return &backend2.AuthUpdateResponse{
-			Success: false,
-			Message: "invalid id",
-		}, errors.New("invalid id")
-	}
-
 	// 检查权限是否存在
-	_, err := h.backendAuthDB.GetByID(req.ID)
+	_, err := h.backendAuthDB.GetByGUID(req.AuthID)
 	if err != nil {
-		log.Error("get auth by id error", "id", req.ID, "err", err)
+		log.Error("get auth by id error", "AuthID", req.AuthID, "err", err)
 		return &backend2.AuthUpdateResponse{
 			Success: false,
 			Message: "auth not found",
@@ -157,7 +147,7 @@ func (h *HandlerSvc) AdminAuthUpdate(req backend2.AuthUpdateRequest) (*backend2.
 	if req.AuthUrl != "" {
 		updates["auth_url"] = req.AuthUrl
 	}
-	if req.UserID > 0 {
+	if req.UserID != "" {
 		updates["user_id"] = req.UserID
 	}
 	if req.Pid >= 0 {
@@ -186,8 +176,8 @@ func (h *HandlerSvc) AdminAuthUpdate(req backend2.AuthUpdateRequest) (*backend2.
 		}, errors.New("no fields to update")
 	}
 
-	if err := h.backendAuthDB.UpdateAuth(req.ID, updates); err != nil {
-		log.Error("update auth error", "id", req.ID, "err", err)
+	if err := h.backendAuthDB.UpdateAuth(req.AuthID, updates); err != nil {
+		log.Error("update auth error", "id", req.AuthID, "err", err)
 		return &backend2.AuthUpdateResponse{
 			Success: false,
 			Message: "failed to update auth",
@@ -195,9 +185,9 @@ func (h *HandlerSvc) AdminAuthUpdate(req backend2.AuthUpdateRequest) (*backend2.
 	}
 
 	// 重新获取更新后的数据
-	updatedAuth, err := h.backendAuthDB.GetByID(req.ID)
+	updatedAuth, err := h.backendAuthDB.GetByGUID(req.AuthID)
 	if err != nil {
-		log.Error("get updated auth error", "id", req.ID, "err", err)
+		log.Error("get updated auth error", "id", req.AuthID, "err", err)
 		return &backend2.AuthUpdateResponse{
 			Success: false,
 			Message: "failed to get updated auth",
@@ -208,43 +198,36 @@ func (h *HandlerSvc) AdminAuthUpdate(req backend2.AuthUpdateRequest) (*backend2.
 		Success: true,
 		Message: "update auth success",
 		Auth: &backend2.AuthInfo{
-			ID:         updatedAuth.ID,
-			AuthName:   updatedAuth.AuthName,
-			AuthUrl:    updatedAuth.AuthUrl,
-			UserID:     updatedAuth.UserID,
-			Pid:        updatedAuth.Pid,
-			Sort:       updatedAuth.Sort,
-			Icon:       updatedAuth.Icon,
-			IsShow:     updatedAuth.IsShow,
-			Status:     updatedAuth.Status,
-			CreateID:   updatedAuth.CreateID,
-			UpdateID:   updatedAuth.UpdateID,
-			CreateTime: updatedAuth.CreateTime,
-			UpdateTime: updatedAuth.UpdateTime,
+			AuthID:    updatedAuth.Guid,
+			AuthName:  updatedAuth.AuthName,
+			AuthUrl:   updatedAuth.AuthUrl,
+			UserID:    updatedAuth.UserID,
+			Pid:       updatedAuth.Pid,
+			Sort:      updatedAuth.Sort,
+			Icon:      updatedAuth.Icon,
+			IsShow:    updatedAuth.IsShow,
+			Status:    updatedAuth.Status,
+			CreateID:  updatedAuth.CreateID,
+			UpdateID:  updatedAuth.UpdateID,
+			CreatedAt: updatedAuth.CreatedAt.Unix(),
+			UpdatedAt: updatedAuth.UpdatedAt.Unix(),
 		},
 	}, nil
 }
 
 func (h *HandlerSvc) AdminAuthDelete(req backend2.AuthDeleteRequest) (*backend2.AuthDeleteResponse, error) {
-	if req.ID <= 0 {
-		return &backend2.AuthDeleteResponse{
-			Success: false,
-			Message: "invalid id",
-		}, errors.New("invalid id")
-	}
-
 	// 检查权限是否存在
-	_, err := h.backendAuthDB.GetByID(req.ID)
+	_, err := h.backendAuthDB.GetByGUID(req.AuthID)
 	if err != nil {
-		log.Error("get auth by id error", "id", req.ID, "err", err)
+		log.Error("get auth by id error", "id", req.AuthID, "err", err)
 		return &backend2.AuthDeleteResponse{
 			Success: false,
 			Message: "auth not found",
 		}, err
 	}
 
-	if err := h.backendAuthDB.DeleteAuth(req.ID); err != nil {
-		log.Error("delete auth error", "id", req.ID, "err", err)
+	if err := h.backendAuthDB.DeleteAuth(req.AuthID); err != nil {
+		log.Error("delete auth error", "id", req.AuthID, "err", err)
 		return &backend2.AuthDeleteResponse{
 			Success: false,
 			Message: "failed to delete auth",

@@ -81,28 +81,6 @@ cache_config:
   detail_expire_time: 600s
 
 # ============================================
-# 邮件服务配置（可选）
-# ============================================
-email_config:
-  smtp_host: "smtp.gmail.com"
-  smtp_port: 587
-  smtp_user: "your_email@gmail.com"
-  smtp_password: "your_email_password"
-  from_name: "Phoenix Services"
-  from_email: "your_email@gmail.com"
-  use_ssl: true
-
-# ============================================
-# 短信服务配置（可选，阿里云）
-# ============================================
-sms_config:
-  access_key_id: ""
-  access_key_secret: ""
-  sign_name: ""
-  template_code: ""
-  endpoint: "dysmsapi.aliyuncs.com"
-
-# ============================================
 # 七牛云存储配置（可选）
 # ============================================
 kodo_config:
@@ -145,6 +123,18 @@ rpcs:
     chain_id: 1
     contracts:
       referral_reward_manager: "0x0000000000000000000000000000000000000000"
+
+# ============================================
+# 邮件服务配置
+# ============================================
+email_config:
+  smtp_host: "smtp.qq.com"
+  smtp_port: 465
+  smtp_user: "240034372@qq.com"
+  smtp_password: "zoczyudwzotibhic"
+  from_name: "企业通知"
+  from_email: "240034372@qq.com"
+  use_ssl: true
 
 # ============================================
 # 其他配置

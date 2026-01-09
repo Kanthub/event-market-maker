@@ -10,15 +10,15 @@ import (
 )
 
 // GenerateTOTPHandler godoc
-// @Summary 生成TOTP密钥
-// @Description 生成60秒周期的TOTP密钥
-// @Tags 身份认证
+// @Summary Generate TOTP secret
+// @Description Generate a TOTP secret with 60-second period
+// @Tags Authentication
 // @Accept json
 // @Produce json
-// @Param request body models.GenerateTOTPRequest true "生成TOTP请求"
-// @Success 200 {object} models.GenerateTOTPResponse "生成成功"
-// @Failure 400 {object} string "请求参数错误"
-// @Failure 500 {object} string "服务器内部错误"
+// @Param request body models.GenerateTOTPRequest true "Generate TOTP request"
+// @Success 200 {object} models.GenerateTOTPResponse "Generation successful"
+// @Failure 400 {object} string "Invalid request parameters"
+// @Failure 500 {object} string "Internal server error"
 // @Router /authenticator/generate [post]
 func (rs *Routes) GenerateTOTPHandler(w http.ResponseWriter, r *http.Request) {
 	var req models.GenerateTOTPRequest
@@ -40,15 +40,15 @@ func (rs *Routes) GenerateTOTPHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // VerifyTOTPHandler godoc
-// @Summary 验证TOTP代码
-// @Description 验证60秒周期的TOTP验证码
-// @Tags 身份认证
+// @Summary Verify TOTP code
+// @Description Verify a TOTP code with 60-second period
+// @Tags Authentication
 // @Accept json
 // @Produce json
-// @Param request body models.VerifyTOTPRequest true "验证TOTP请求"
-// @Success 200 {object} models.VerifyTOTPResponse "验证成功"
-// @Failure 400 {object} string "请求参数错误"
-// @Failure 500 {object} string "服务器内部错误"
+// @Param request body models.VerifyTOTPRequest true "Verify TOTP request"
+// @Success 200 {object} models.VerifyTOTPResponse "Verification successful"
+// @Failure 400 {object} string "Invalid request parameters"
+// @Failure 500 {object} string "Internal server error"
 // @Router /authenticator/verify [post]
 func (rs *Routes) VerifyTOTPHandler(w http.ResponseWriter, r *http.Request) {
 	var req models.VerifyTOTPRequest

@@ -1,0 +1,811 @@
+basePath: /api/v1
+definitions:
+  backend.AdminInfo:
+    properties:
+      guid:
+        type: string
+      username:
+        type: string
+    type: object
+  backend.AdminLoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  backend.AdminLoginResponse:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+      token:
+        type: string
+      user_info:
+        $ref: '#/definitions/backend.AdminInfo'
+    type: object
+  backend.AdminLogoutRequest:
+    properties:
+      token:
+        type: string
+      user_id:
+        type: string
+    required:
+    - user_id
+    type: object
+  backend.AdminLogoutResponse:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.AuthCreateRequest:
+    properties:
+      auth_name:
+        description: 权限名称
+        type: string
+      auth_url:
+        description: 权限路径/接口地址
+        type: string
+      create_id:
+        description: 创建人ID
+        type: integer
+      icon:
+        description: 图标
+        type: string
+      is_show:
+        description: 是否显示(1显示;0隐藏)
+        type: integer
+      pid:
+        description: 父级权限ID
+        type: integer
+      sort:
+        description: 排序
+        type: integer
+      status:
+        description: 状态(1启用;0禁用)
+        type: integer
+      user_id:
+        description: 所属用户/管理员ID
+        type: string
+    required:
+    - auth_name
+    type: object
+  backend.AuthCreateResponse:
+    properties:
+      auth:
+        $ref: '#/definitions/backend.AuthInfo'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.AuthDeleteRequest:
+    properties:
+      auth_id:
+        description: 权限ID
+        type: string
+    required:
+    - auth_id
+    type: object
+  backend.AuthDeleteResponse:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.AuthInfo:
+    properties:
+      auth_id:
+        type: string
+      auth_name:
+        type: string
+      auth_url:
+        type: string
+      create_id:
+        type: integer
+      created_at:
+        type: integer
+      icon:
+        type: string
+      is_show:
+        type: integer
+      pid:
+        type: integer
+      sort:
+        type: integer
+      status:
+        type: integer
+      update_id:
+        type: integer
+      updated_at:
+        type: integer
+      user_id:
+        type: string
+    type: object
+  backend.AuthListRequest:
+    properties:
+      auth_name:
+        description: 权限名称（模糊搜索）
+        type: string
+      auth_url:
+        description: 权限路径（模糊搜索）
+        type: string
+      page:
+        description: 页码，默认1
+        type: integer
+      page_size:
+        description: 每页数量，默认10
+        type: integer
+      pid:
+        description: 父级权限ID
+        type: integer
+      status:
+        description: 状态(1启用;0禁用)
+        type: integer
+      user_id:
+        description: 所属用户/管理员ID
+        type: string
+    type: object
+  backend.AuthListResponse:
+    properties:
+      auth_info:
+        items:
+          $ref: '#/definitions/backend.AuthInfo'
+        type: array
+      message:
+        type: string
+      page:
+        description: 当前页
+        type: integer
+      page_size:
+        description: 每页数量
+        type: integer
+      success:
+        type: boolean
+      total:
+        description: 总数
+        type: integer
+    type: object
+  backend.AuthUpdateRequest:
+    properties:
+      auth_id:
+        description: 权限ID
+        type: string
+      auth_name:
+        description: 权限名称
+        type: string
+      auth_url:
+        description: 权限路径/接口地址
+        type: string
+      icon:
+        description: 图标
+        type: string
+      is_show:
+        description: 是否显示(1显示;0隐藏)
+        type: integer
+      pid:
+        description: 父级权限ID
+        type: integer
+      sort:
+        description: 排序
+        type: integer
+      status:
+        description: 状态(1启用;0禁用)
+        type: integer
+      update_id:
+        description: 修改人ID
+        type: integer
+      user_id:
+        description: 所属用户/管理员ID
+        type: string
+    required:
+    - auth_id
+    type: object
+  backend.AuthUpdateResponse:
+    properties:
+      auth:
+        $ref: '#/definitions/backend.AuthInfo'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.CreateRoleRequest:
+    properties:
+      detail:
+        maxLength: 255
+        type: string
+      role_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      status:
+        description: 0禁用 1启用
+        enum:
+        - 0
+        - 1
+        type: integer
+    required:
+    - role_name
+    type: object
+  backend.CreateRoleResponse:
+    properties:
+      data:
+        $ref: '#/definitions/backend.RoleInfo'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.DeleteRoleRequest:
+    properties:
+      role_id:
+        type: string
+    required:
+    - role_id
+    type: object
+  backend.DeleteRoleResponse:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.GetRoleInfoRequest:
+    properties:
+      role_id:
+        type: string
+    required:
+    - role_id
+    type: object
+  backend.GetRoleInfoResponse:
+    properties:
+      data:
+        $ref: '#/definitions/backend.RoleInfo'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.GetRoleListRequest:
+    properties:
+      keyword:
+        description: 关键词搜索（角色名称）
+        type: string
+      page:
+        description: 页码，从1开始
+        type: integer
+      page_size:
+        description: 每页数量
+        type: integer
+      status:
+        description: 状态筛选（可选）0禁用 1启用
+        type: integer
+    type: object
+  backend.GetRoleListResponse:
+    properties:
+      data:
+        properties:
+          list:
+            items:
+              $ref: '#/definitions/backend.RoleInfo'
+            type: array
+          page:
+            type: integer
+          page_size:
+            type: integer
+          total:
+            type: integer
+        type: object
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  backend.RoleInfo:
+    properties:
+      create_id:
+        type: integer
+      created_at:
+        type: integer
+      detail:
+        type: string
+      role_id:
+        type: string
+      role_name:
+        type: string
+      status:
+        type: integer
+      update_id:
+        type: integer
+      updated_at:
+        type: integer
+    type: object
+  backend.UpdateRoleRequest:
+    properties:
+      detail:
+        maxLength: 255
+        type: string
+      guid:
+        type: string
+      role_name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      status:
+        enum:
+        - 0
+        - 1
+        type: integer
+    required:
+    - guid
+    - role_name
+    type: object
+  backend.UpdateRoleResponse:
+    properties:
+      data:
+        $ref: '#/definitions/backend.RoleInfo'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  models.GenerateTOTPRequest:
+    properties:
+      user_id:
+        type: string
+    required:
+    - user_id
+    type: object
+  models.GenerateTOTPResponse:
+    properties:
+      current_code:
+        type: string
+      message:
+        type: string
+      qr_code_image:
+        type: string
+      qr_code_url:
+        type: string
+      remaining_time:
+        type: integer
+      secret:
+        type: string
+    type: object
+  models.VerifyTOTPRequest:
+    properties:
+      code:
+        type: string
+      secret:
+        type: string
+    required:
+    - code
+    - secret
+    type: object
+  models.VerifyTOTPResponse:
+    properties:
+      message:
+        type: string
+      remaining_time:
+        type: integer
+      valid:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: API documentation for Event Market Maker service
+  title: Event Market Maker API
+  version: "1.0"
+paths:
+  /admin/auth/create:
+    post:
+      consumes:
+      - application/json
+      description: Create a new auth permission
+      parameters:
+      - description: Auth creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.AuthCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.AuthCreateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.AuthCreateResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/backend.AuthCreateResponse'
+      summary: Create auth permission
+      tags:
+      - Auth
+  /admin/auth/delete:
+    post:
+      consumes:
+      - application/json
+      description: Delete an auth permission by ID
+      parameters:
+      - description: Auth ID to delete
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.AuthDeleteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.AuthDeleteResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.AuthDeleteResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/backend.AuthDeleteResponse'
+      summary: Delete auth permission
+      tags:
+      - Auth
+  /admin/auth/update:
+    post:
+      consumes:
+      - application/json
+      description: Update an existing auth permission
+      parameters:
+      - description: Auth update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.AuthUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.AuthUpdateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.AuthUpdateResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/backend.AuthUpdateResponse'
+      summary: Update auth permission
+      tags:
+      - Auth
+  /admin/authList:
+    post:
+      consumes:
+      - application/json
+      description: Get paginated list of auth permissions
+      parameters:
+      - description: Auth list query parameters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.AuthListRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.AuthListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.AuthListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/backend.AuthListResponse'
+      summary: Get auth list
+      tags:
+      - Auth
+  /admin/login:
+    post:
+      consumes:
+      - application/json
+      description: Admin user login with username and password
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.AdminLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.AdminLoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.AdminLoginResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/backend.AdminLoginResponse'
+      summary: Admin login
+      tags:
+      - Admin
+  /admin/logout:
+    post:
+      consumes:
+      - application/json
+      description: Admin user logout
+      parameters:
+      - description: Logout request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.AdminLogoutRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.AdminLogoutResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.AdminLogoutResponse'
+      summary: Admin logout
+      tags:
+      - Admin
+  /authenticator/generate:
+    post:
+      consumes:
+      - application/json
+      description: Generate a TOTP secret with 60-second period
+      parameters:
+      - description: Generate TOTP request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.GenerateTOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Generation successful
+          schema:
+            $ref: '#/definitions/models.GenerateTOTPResponse'
+        "400":
+          description: Invalid request parameters
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Generate TOTP secret
+      tags:
+      - Authentication
+  /authenticator/verify:
+    post:
+      consumes:
+      - application/json
+      description: Verify a TOTP code with 60-second period
+      parameters:
+      - description: Verify TOTP request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.VerifyTOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Verification successful
+          schema:
+            $ref: '#/definitions/models.VerifyTOTPResponse'
+        "400":
+          description: Invalid request parameters
+          schema:
+            type: string
+        "500":
+          description: Internal server error
+          schema:
+            type: string
+      summary: Verify TOTP code
+      tags:
+      - Authentication
+  /role/create:
+    post:
+      consumes:
+      - application/json
+      description: Create a new role
+      parameters:
+      - description: Role creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.CreateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.CreateRoleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.CreateRoleResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create role
+      tags:
+      - Role
+  /role/delete:
+    post:
+      consumes:
+      - application/json
+      description: Delete a role by GUID
+      parameters:
+      - description: Role GUID to delete
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.DeleteRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.DeleteRoleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.DeleteRoleResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete role
+      tags:
+      - Role
+  /role/info:
+    post:
+      consumes:
+      - application/json
+      description: Get detailed information of a role by GUID
+      parameters:
+      - description: Role GUID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.GetRoleInfoRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.GetRoleInfoResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.GetRoleInfoResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get role info
+      tags:
+      - Role
+  /role/list:
+    post:
+      consumes:
+      - application/json
+      description: Get paginated list of roles
+      parameters:
+      - description: Role list query parameters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.GetRoleListRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.GetRoleListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get role list
+      tags:
+      - Role
+  /role/update:
+    post:
+      consumes:
+      - application/json
+      description: Update an existing role
+      parameters:
+      - description: Role update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/backend.UpdateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/backend.UpdateRoleResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/backend.UpdateRoleResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update role
+      tags:
+      - Role
+schemes:
+- http
+- https
+swagger: "2.0"

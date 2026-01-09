@@ -167,7 +167,7 @@ func (db *borderDB) UpdateBorder(guid string, updates map[string]interface{}) er
 		return fmt.Errorf("updates is empty")
 	}
 
-	updates["updated_at"] = time.Now()
+	updates["updated_at"] = time.Now().Truncate(time.Second)
 
 	if err := db.gorm.Model(&Border{}).
 		Where("guid = ?", guid).

@@ -2,14 +2,14 @@ package backend
 
 // RoleInfo 角色信息
 type RoleInfo struct {
-	GUID     string `json:"guid"`
-	RoleName string `json:"role_name"`
-	Detail   string `json:"detail"`
-	Status   int    `json:"status"`
-	CreateID int    `json:"create_id"`
-	UpdateID int    `json:"update_id"`
-	Created  int64  `json:"created"`
-	Updated  int64  `json:"updated"`
+	RoleID    string `json:"role_id"`
+	RoleName  string `json:"role_name"`
+	Detail    string `json:"detail"`
+	Status    int    `json:"status"`
+	CreateID  int    `json:"create_id"`
+	UpdateID  int    `json:"update_id"`
+	CreatedAt int64  `json:"created_at"`
+	UpdatedAt int64  `json:"updated_at"`
 }
 
 // GetRoleListRequest 获取角色列表请求
@@ -63,7 +63,7 @@ type UpdateRoleResponse struct {
 
 // DeleteRoleRequest 删除角色请求
 type DeleteRoleRequest struct {
-	GUID string `json:"guid" validate:"required"`
+	RoleID string `json:"role_id" validate:"required"`
 }
 
 // DeleteRoleResponse 删除角色响应
@@ -74,7 +74,7 @@ type DeleteRoleResponse struct {
 
 // GetRoleInfoRequest 获取角色详情请求
 type GetRoleInfoRequest struct {
-	GUID string `json:"guid" validate:"required"`
+	RoleID string `json:"role_id" validate:"required"`
 }
 
 // GetRoleInfoResponse 获取角色详情响应

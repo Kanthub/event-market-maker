@@ -1,24 +1,35 @@
 package backend
 
 import (
+	"time"
+
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 
 	"github.com/ethereum/go-ethereum/log"
 )
 
 type Role struct {
-	GUID     string `gorm:"primaryKey;column:guid" json:"guid"`
-	RoleName string `gorm:"column:role_name" json:"role_name"` // 角色名称
-	Detail   string `gorm:"column:detail" json:"detail"`       // 角色描述/说明
-	Status   int    `gorm:"column:status" json:"status"`       // 状态(1启用;0禁用)
-	CreateID int    `gorm:"column:create_id" json:"create_id"` // 创建人ID
-	UpdateID int    `gorm:"column:update_id" json:"update_id"` // 修改人ID
-	Created  int64  `gorm:"column:created" json:"created"`     // 创建时间(Unix时间戳)
-	Updated  int64  `gorm:"column:updated" json:"updated"`     // 更新时间(Unix时间戳)
+	GUID      string    `gorm:"primaryKey;column:guid" json:"guid"`
+	RoleName  string    `gorm:"column:role_name" json:"role_name"`                  // 角色名称
+	Detail    string    `gorm:"column:detail" json:"detail"`                        // 角色描述/说明
+	Status    int       `gorm:"column:status" json:"status"`                        // 状态(1启用;0禁用)
+	CreateID  int       `gorm:"column:create_id" json:"create_id"`                  // 创建人ID
+	UpdateID  int       `gorm:"column:update_id" json:"update_id"`                  // 修改人ID
+	CreatedAt time.Time `gorm:"column:created_at;autoCreateTime" json:"created_at"` // 创建时间
+	UpdatedAt time.Time `gorm:"column:updated_at;autoUpdateTime" json:"updated_at"` // 更新时间
 }
 
 func (Role) TableName() string {
 	return "role"
+}
+
+// BeforeCreate hook to generate UUID
+func (r *Role) BeforeCreate(tx *gorm.DB) error {
+	if r.GUID == "" {
+		r.GUID = uuid.New().String()
+	}
+	return nil
 }
 
 type RoleView interface {
@@ -103,7 +114,7 @@ func (db *roleDB) GetRoleList(page, pageSize int, status *int, keyword string) (
 
 	// 分页查询
 	offset := (page - 1) * pageSize
-	if err := query.Order("created DESC").Offset(offset).Limit(pageSize).Find(&list).Error; err != nil {
+	if err := query.Order("created_at DESC").Offset(offset).Limit(pageSize).Find(&list).Error; err != nil {
 		log.Error("GetRoleList find error:", err)
 		return nil, 0, err
 	}

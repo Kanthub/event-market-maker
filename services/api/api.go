@@ -15,10 +15,13 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+	httpSwagger "github.com/swaggo/http-swagger"
 
+	"github.com/dapplink-labs/event-market-maker/cache"
 	"github.com/dapplink-labs/event-market-maker/common/httputil"
 	"github.com/dapplink-labs/event-market-maker/config"
 	"github.com/dapplink-labs/event-market-maker/database"
+	_ "github.com/dapplink-labs/event-market-maker/docs" // swagger docs
 	"github.com/dapplink-labs/event-market-maker/services/api/routes"
 	"github.com/dapplink-labs/event-market-maker/services/api/service"
 	"github.com/dapplink-labs/event-market-maker/services/api/validator"
@@ -35,6 +38,12 @@ const (
 	AdminAuthCreateV1Path = "/api/v1/admin/auth/create"
 	AdminAuthUpdateV1Path = "/api/v1/admin/auth/update"
 	AdminAuthDeleteV1Path = "/api/v1/admin/auth/delete"
+
+	RoleListV1Path   = "/api/v1/role/list"
+	RoleCreateV1Path = "/api/v1/role/create"
+	RoleUpdateV1Path = "/api/v1/role/update"
+	RoleDeleteV1Path = "/api/v1/role/delete"
+	RoleInfoV1Path   = "/api/v1/role/info"
 )
 
 type APIConfig struct {
@@ -58,6 +67,9 @@ func NewApi(ctx context.Context, cfg *config.Config) (*API, error) {
 }
 
 func (a *API) initFromConfig(ctx context.Context, cfg *config.Config) error {
+	if err := cache.Init(1e7, 1<<30, 64); err != nil {
+		return fmt.Errorf("failed to init cache: %w", err)
+	}
 	if err := a.initDB(ctx, cfg); err != nil {
 		return fmt.Errorf("failed to init DB: %w", err)
 	}
@@ -136,6 +148,11 @@ func (a *API) initRouter(ctx context.Context, cfg *config.Config) {
 
 	apiRouter.Use(middleware.Heartbeat(HealthPath))
 
+	// Swagger documentation
+	apiRouter.Get("/swagger/*", httpSwagger.Handler(
+		httpSwagger.URL("/swagger/doc.json"),
+	))
+
 	apiRouter.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		log.Warn("NotFoundHandler hit", "path", r.URL.Path, "method", r.Method)
 		http.Error(w, "route not found", http.StatusNotFound)
@@ -157,11 +174,11 @@ func (a *API) initRouter(ctx context.Context, cfg *config.Config) {
 	apiRouter.Post(fmt.Sprintf(AdminAuthDeleteV1Path), h.AdminAuthDeleteHandler)
 
 	// 角色管理路由
-	apiRouter.Post("/api/v1/role/list", h.GetRoleListHandler)
-	apiRouter.Post("/api/v1/role/create", h.CreateRoleHandler)
-	apiRouter.Post("/api/v1/role/update", h.UpdateRoleHandler)
-	apiRouter.Post("/api/v1/role/delete", h.DeleteRoleHandler)
-	apiRouter.Post("/api/v1/role/info", h.GetRoleInfoHandler)
+	apiRouter.Post(RoleListV1Path, h.GetRoleListHandler)
+	apiRouter.Post(RoleCreateV1Path, h.CreateRoleHandler)
+	apiRouter.Post(RoleUpdateV1Path, h.UpdateRoleHandler)
+	apiRouter.Post(RoleDeleteV1Path, h.DeleteRoleHandler)
+	apiRouter.Post(RoleInfoV1Path, h.GetRoleInfoHandler)
 
 	/*
 	 * ============== frontend ===============

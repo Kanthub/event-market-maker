@@ -2,7 +2,6 @@ package service
 
 import (
 	"errors"
-	"time"
 
 	"github.com/ethereum/go-ethereum/log"
 	"gorm.io/gorm"
@@ -38,14 +37,14 @@ func (h *HandlerSvc) GetRoleList(req backend2.GetRoleListRequest) (*backend2.Get
 	roleInfos := make([]*backend2.RoleInfo, 0, len(list))
 	for _, role := range list {
 		roleInfos = append(roleInfos, &backend2.RoleInfo{
-			GUID:     role.GUID,
-			RoleName: role.RoleName,
-			Detail:   role.Detail,
-			Status:   role.Status,
-			CreateID: role.CreateID,
-			UpdateID: role.UpdateID,
-			Created:  role.Created,
-			Updated:  role.Updated,
+			RoleID:    role.GUID,
+			RoleName:  role.RoleName,
+			Detail:    role.Detail,
+			Status:    role.Status,
+			CreateID:  role.CreateID,
+			UpdateID:  role.UpdateID,
+			CreatedAt: role.CreatedAt.Unix(),
+			UpdatedAt: role.UpdatedAt.Unix(),
 		})
 	}
 
@@ -100,13 +99,10 @@ func (h *HandlerSvc) CreateRole(req backend2.CreateRoleRequest) (*backend2.Creat
 	}
 
 	// 创建角色
-	now := time.Now().Unix()
 	role := &backend.Role{
 		RoleName: req.RoleName,
 		Detail:   req.Detail,
 		Status:   req.Status,
-		Created:  now,
-		Updated:  now,
 	}
 
 	if err := h.db.BackendRole.StoreRole(role); err != nil {
@@ -121,14 +117,14 @@ func (h *HandlerSvc) CreateRole(req backend2.CreateRoleRequest) (*backend2.Creat
 		Success: true,
 		Message: "create success",
 		Data: &backend2.RoleInfo{
-			GUID:     role.GUID,
-			RoleName: role.RoleName,
-			Detail:   role.Detail,
-			Status:   role.Status,
-			CreateID: role.CreateID,
-			UpdateID: role.UpdateID,
-			Created:  role.Created,
-			Updated:  role.Updated,
+			RoleID:    role.GUID,
+			RoleName:  role.RoleName,
+			Detail:    role.Detail,
+			Status:    role.Status,
+			CreateID:  role.CreateID,
+			UpdateID:  role.UpdateID,
+			CreatedAt: role.CreatedAt.Unix(),
+			UpdatedAt: role.UpdatedAt.Unix(),
 		},
 	}, nil
 }
@@ -197,7 +193,6 @@ func (h *HandlerSvc) UpdateRole(req backend2.UpdateRoleRequest) (*backend2.Updat
 	existRole.RoleName = req.RoleName
 	existRole.Detail = req.Detail
 	existRole.Status = req.Status
-	existRole.Updated = time.Now().Unix()
 
 	if err := h.db.BackendRole.UpdateRole(existRole); err != nil {
 		log.Error("UpdateRole error", "err", err)
@@ -211,30 +206,22 @@ func (h *HandlerSvc) UpdateRole(req backend2.UpdateRoleRequest) (*backend2.Updat
 		Success: true,
 		Message: "update success",
 		Data: &backend2.RoleInfo{
-			GUID:     existRole.GUID,
-			RoleName: existRole.RoleName,
-			Detail:   existRole.Detail,
-			Status:   existRole.Status,
-			CreateID: existRole.CreateID,
-			UpdateID: existRole.UpdateID,
-			Created:  existRole.Created,
-			Updated:  existRole.Updated,
+			RoleID:    existRole.GUID,
+			RoleName:  existRole.RoleName,
+			Detail:    existRole.Detail,
+			Status:    existRole.Status,
+			CreateID:  existRole.CreateID,
+			UpdateID:  existRole.UpdateID,
+			CreatedAt: existRole.CreatedAt.Unix(),
+			UpdatedAt: existRole.UpdatedAt.Unix(),
 		},
 	}, nil
 }
 
 // DeleteRole 删除角色
 func (h *HandlerSvc) DeleteRole(req backend2.DeleteRoleRequest) (*backend2.DeleteRoleResponse, error) {
-	// 参数校验
-	if req.GUID == "" {
-		return &backend2.DeleteRoleResponse{
-			Success: false,
-			Message: "guid is required",
-		}, nil
-	}
-
 	// 检查角色是否存在
-	_, err := h.db.BackendRole.GetByGUID(req.GUID)
+	_, err := h.db.BackendRole.GetByGUID(req.RoleID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return &backend2.DeleteRoleResponse{
@@ -250,7 +237,7 @@ func (h *HandlerSvc) DeleteRole(req backend2.DeleteRoleRequest) (*backend2.Delet
 	}
 
 	// 删除角色
-	if err := h.db.BackendRole.DeleteRole(req.GUID); err != nil {
+	if err := h.db.BackendRole.DeleteRole(req.RoleID); err != nil {
 		log.Error("DeleteRole error", "err", err)
 		return &backend2.DeleteRoleResponse{
 			Success: false,
@@ -266,16 +253,8 @@ func (h *HandlerSvc) DeleteRole(req backend2.DeleteRoleRequest) (*backend2.Delet
 
 // GetRoleInfo 获取角色详情
 func (h *HandlerSvc) GetRoleInfo(req backend2.GetRoleInfoRequest) (*backend2.GetRoleInfoResponse, error) {
-	// 参数校验
-	if req.GUID == "" {
-		return &backend2.GetRoleInfoResponse{
-			Success: false,
-			Message: "guid is required",
-		}, nil
-	}
-
 	// 查询角色
-	role, err := h.db.BackendRole.GetByGUID(req.GUID)
+	role, err := h.db.BackendRole.GetByGUID(req.RoleID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return &backend2.GetRoleInfoResponse{
@@ -294,14 +273,14 @@ func (h *HandlerSvc) GetRoleInfo(req backend2.GetRoleInfoRequest) (*backend2.Get
 		Success: true,
 		Message: "success",
 		Data: &backend2.RoleInfo{
-			GUID:     role.GUID,
-			RoleName: role.RoleName,
-			Detail:   role.Detail,
-			Status:   role.Status,
-			CreateID: role.CreateID,
-			UpdateID: role.UpdateID,
-			Created:  role.Created,
-			Updated:  role.Updated,
+			RoleID:    role.GUID,
+			RoleName:  role.RoleName,
+			Detail:    role.Detail,
+			Status:    role.Status,
+			CreateID:  role.CreateID,
+			UpdateID:  role.UpdateID,
+			CreatedAt: role.CreatedAt.Unix(),
+			UpdatedAt: role.UpdatedAt.Unix(),
 		},
 	}, nil
 }
