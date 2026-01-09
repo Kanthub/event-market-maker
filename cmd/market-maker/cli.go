@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"github.com/dapplink-labs/event-market-maker/services/api"
 
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/urfave/cli/v2"
@@ -50,12 +51,18 @@ func runMigrations(ctx *cli.Context) error {
 	return db.ExecuteSQLMigration(cfg.Migrations)
 }
 
-func runPhoenixNode(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Lifecycle, error) {
+func runMarketMaker(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Lifecycle, error) {
 	return nil, nil
 }
 
 func runApi(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, error) {
-	return nil, nil
+	log.Info("running api...")
+	cfg, err := config.New(ctx.String(ConfigFlag.Name))
+	if err != nil {
+		log.Error("failed to load config", "err", err)
+		return nil, err
+	}
+	return api.NewApi(ctx.Context, cfg)
 }
 
 func NewCli() *cli.App {
@@ -73,10 +80,10 @@ func NewCli() *cli.App {
 				Action:      cliapp.LifecycleCmd(runApi),
 			},
 			{
-				Name:        "index",
+				Name:        "market",
 				Flags:       flags,
 				Description: "Run market maker node task",
-				Action:      cliapp.LifecycleCmd(runPhoenixNode),
+				Action:      cliapp.LifecycleCmd(runMarketMaker),
 			},
 			{
 				Name:        "migrate",
