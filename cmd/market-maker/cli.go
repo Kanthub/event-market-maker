@@ -1,0 +1,97 @@
+package main
+
+import (
+	"context"
+
+	"github.com/ethereum/go-ethereum/log"
+	"github.com/urfave/cli/v2"
+
+	"github.com/dapplink-labs/event-market-maker/common/cliapp"
+	"github.com/dapplink-labs/event-market-maker/common/opio"
+	"github.com/dapplink-labs/event-market-maker/config"
+	"github.com/dapplink-labs/event-market-maker/database"
+)
+
+var (
+	ConfigFlag = &cli.StringFlag{
+		Name:    "config",
+		Value:   "./event-market-maker.local.yaml",
+		Aliases: []string{"c"},
+		Usage:   "path to config file",
+		EnvVars: []string{"MARKET_MAKER_CONFIG"},
+	}
+	MigrationsFlag = &cli.StringFlag{
+		Name:    "migrations-dir",
+		Value:   "./migrations",
+		Usage:   "path to migrations folder",
+		EnvVars: []string{"MARKET_MAKER_MIGRATIONS_DIR"},
+	}
+)
+
+func runMigrations(ctx *cli.Context) error {
+	ctx.Context = opio.CancelOnInterrupt(ctx.Context)
+	log.Info("running migrations...")
+	cfg, err := config.New(ctx.String(ConfigFlag.Name))
+	if err != nil {
+		log.Error("failed to load config", "err", err)
+		return err
+	}
+	db, err := database.NewDB(ctx.Context, cfg.MasterDB)
+	if err != nil {
+		log.Error("failed to connect to database", "err", err)
+		return err
+	}
+	defer func(db *database.DB) {
+		err := db.Close()
+		if err != nil {
+			log.Error("fail to close database", "err", err)
+		}
+	}(db)
+	return db.ExecuteSQLMigration(cfg.Migrations)
+}
+
+func runPhoenixNode(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Lifecycle, error) {
+	return nil, nil
+}
+
+func runApi(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, error) {
+	return nil, nil
+}
+
+func NewCli() *cli.App {
+	flags := []cli.Flag{ConfigFlag}
+	migrationFlags := []cli.Flag{MigrationsFlag, ConfigFlag}
+	return &cli.App{
+		Version:              "0.0.1",
+		Description:          "An Services For Market Maker",
+		EnableBashCompletion: true,
+		Commands: []*cli.Command{
+			{
+				Name:        "api",
+				Flags:       flags,
+				Description: "Run market maker http api service",
+				Action:      cliapp.LifecycleCmd(runApi),
+			},
+			{
+				Name:        "index",
+				Flags:       flags,
+				Description: "Run market maker node task",
+				Action:      cliapp.LifecycleCmd(runPhoenixNode),
+			},
+			{
+				Name:        "migrate",
+				Flags:       migrationFlags,
+				Description: "Run market maker database migrations",
+				Action:      runMigrations,
+			},
+			{
+				Name:        "version",
+				Description: "Show market maker services project version",
+				Action: func(ctx *cli.Context) error {
+					cli.ShowVersion(ctx)
+					return nil
+				},
+			},
+		},
+	}
+}
