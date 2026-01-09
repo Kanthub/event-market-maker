@@ -23,7 +23,7 @@ create table if not exists sys_log (
     asset         VARCHAR(255) DEFAULT '',   -- 币种 --
     before        VARCHAR(255) DEFAULT '',   -- 修改前 --
     after         VARCHAR(255) DEFAULT '',   -- 修改后 --
-    user_id       BIGINT DEFAULT 0,
+    user_id       UINT256 DEFAULT 0,
     order_number  VARCHAR(64) DEFAULT '',
     op            SMALLINT DEFAULT -1,       -- 操作类型(0添加;1编辑)
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -67,7 +67,7 @@ CREATE INDEX idx_role_role_name ON role (role_name);
 
 create table if not exists role_auth (
     auth_id  INT NOT NULL,
-    role_id  BIGINT NOT NULL,
+    role_id  UINT256 NOT NULL,
     PRIMARY KEY (auth_id, role_id)
 );
 CREATE INDEX idx_role_auth_role_id ON role_auth (role_id);
@@ -81,7 +81,7 @@ create table if not exists admin (
     phone         VARCHAR(11) UNIQUE,             -- 手机号 --
     email         VARCHAR(32),                    -- 邮箱 --
     salt          VARCHAR(255) DEFAULT '',        -- 密码盐 --
-    last_login    INTEGER DEFAULT 0,              -- 最后登录时间戳 --
+    last_login    UINT256 DEFAULT 0,              -- 最后登录时间戳 --
     last_ip       VARCHAR(255) DEFAULT '',        -- 最后登录 IP --
     status        INT DEFAULT 1,                  -- 状态(1 启用;0 禁用) --
     create_id     INT DEFAULT 0,                  -- 创建人 --
@@ -94,59 +94,91 @@ CREATE INDEX idx_admin_create_id ON admin (create_id);
 CREATE INDEX idx_admin_update_id ON admin (update_id);
 CREATE INDEX idx_admin_last_login ON admin (last_login);
 
-create table if not exists border (
-    guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
-    side                VARCHAR(100) NOT NULL DEFAULT 'BUY' COMMENT '方向 BUY/SELL',
-    order_type          VARCHAR(100) NOT NULL DEFAULT '0' COMMENT '订单类型',
-    price               DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '期望价格',
-    order_size          DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '期望数量',
-    cost                DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '期望金额',
-    fee                 DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '预估手续费',
-    dealed_size         DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '成交数量',
-    dealed_price        DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '成交均价',
-    dealed_cost         DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '成交金额',
-    dealed_fee          DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '成交手续费',
-    dealed_at           DATETIME NULL COMMENT '成交完成时间',
-    progress            DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '正向进度',
-    reverse_progress    DECIMAL(32,16) NULL COMMENT '反向进度',
-    status              VARCHAR(100) NOT NULL DEFAULT 'wait' COMMENT '订单状态',
-    error_reason        TEXT COMMENT '错误原因',
-    fee_asset_id        BIGINT NULL COMMENT '手续费资产 ID',
-    fee_rate            DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '手续费率',
-    fee_gap             DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '手续费偏差',
-    price_gap           DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '价格滑点',
-    profit              DECIMAL(32,16) NOT NULL DEFAULT 0 COMMENT '盈亏',
-    policy_cls_name     VARCHAR(128) NOT NULL DEFAULT '' COMMENT '策略类名',
-    policy_status       VARCHAR(64) NOT NULL DEFAULT 'INIT' COMMENT '策略状态',
-    policy_name         VARCHAR(100) NULL COMMENT '策略名称',
-    policy_set_time     DATETIME NULL COMMENT '策略设置时间',
-    request_id          VARCHAR(128) NOT NULL COMMENT '请求幂等ID',
-    info                JSON NOT NULL COMMENT '扩展信息',
-    retry_times         INT NULL DEFAULT 0 COMMENT '重试次数',
-    time_period         BIGINT NULL COMMENT '周期ID',
-    wait_id             VARCHAR(128) NULL COMMENT '等待队列ID',
-    created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    updated_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+CREATE TABLE exchange(
+    guid               TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    name               VARCHAR(100) NOT NULL UNIQUE,
+    config             JSONB,
+    market_type        INT NOT NULL DEFAULT 1,
+    status             VARCHAR(100) NOT NULL DEFAULT 'ACTIVE',
+    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX idx_exchange_guid ON admin (guid);
+
+CREATE TABLE option(
+    guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    name                VARCHAR(100) NOT NULL UNIQUE,
+    status              VARCHAR(100) NOT NULL DEFAULT 'ACTIVE',
+    close_at            TIMESTAMP,
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_option_guid ON option(guid);
+
+CREATE TABLE sub_option(
+    guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    parent_option_guid  VARCHAR(500) NOT NULL,
+    name                VARCHAR(100) NOT NULL UNIQUE,
+    fee_rate            NUMERIC(16,8) NOT NULL DEFAULT 0,
+    min_order_amount    NUMERIC(16,8) NOT NULL DEFAULT 0,
+    middle_order_amount NUMERIC(16,8),
+    max_order_amount    NUMERIC(16,8) NOT NULL DEFAULT 100000,
+    status              VARCHAR(100) NOT NULL DEFAULT 'ACTIVE',
+    close_at            TIMESTAMP,
+    category            INT NOT NULL DEFAULT 1,
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_sub_option_guid ON sub_option(guid);
+
+CREATE TABLE IF NOT EXISTS border (
+    guid               TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    parent_order_guid  VARCHAR(500) NOT NULL DEFAULT '0',
+    option_guid        VARCHAR(500) NOT NULL DEFAULT '0',
+    side               VARCHAR(100) NOT NULL DEFAULT 'BUY',
+    order_type         VARCHAR(100) NOT NULL DEFAULT '0',
+    price              NUMERIC(32,16) NOT NULL DEFAULT 0,
+    size               NUMERIC(32,16) NOT NULL DEFAULT 0,
+    cost               NUMERIC(32,16) NOT NULL DEFAULT 0,
+    fee                NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_size        NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_price       NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_cost        NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_fee         NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_at          TIMESTAMP NULL,
+    progress           NUMERIC(32,16) NOT NULL DEFAULT 0,
+    reverse_progress   NUMERIC(32,16) NULL,
+    status             VARCHAR(100) NOT NULL DEFAULT 'wait',
+    error_reason       TEXT,
+    fee_asset_id       NUMERIC(78,0) NULL,
+    fee_rate           NUMERIC(32,16) NOT NULL DEFAULT 0,
+    fee_gap            NUMERIC(32,16) NOT NULL DEFAULT 0,
+    price_gap          NUMERIC(32,16) NOT NULL DEFAULT 0,
+    profit             NUMERIC(32,16) NOT NULL DEFAULT 0,
+    policy_cls_name    VARCHAR(128) NOT NULL DEFAULT '',
+    policy_status      VARCHAR(64) NOT NULL DEFAULT 'INIT',
+    policy_name        VARCHAR(100) NULL,
+    created_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+ );
 
 CREATE TABLE IF NOT EXISTS dust_orders (
     guid            TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
-    border_id       VARCHAR(500) NOT NULL UNIQUE,
-    symbol_id       INTEGER NOT NULL DEFAULT 0,
+    border_guid     VARCHAR(500) NOT NULL UNIQUE,
+    option_guid     VARCHAR(500) NOT NULL DEFAULT '0',
     side            VARCHAR(100) NOT NULL DEFAULT 'BUY',
     size            NUMERIC(38, 18) NOT NULL DEFAULT 0,
     status          VARCHAR(100) NOT NULL DEFAULT 'PENDING',
     info            JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_dust_orders_status ON dust_orders(status);
 
-
 CREATE TABLE IF NOT EXISTS trade_orders (
     guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
-    parent_order_id     VARCHAR(500) NOT NULL UNIQUE,
-    symbol_id           INTEGER NOT NULL DEFAULT 0,
+    parent_order_guid   VARCHAR(500) NOT NULL UNIQUE,
+    option_guid         VARCHAR(500) NOT NULL DEFAULT 0,
     side                VARCHAR(100) NOT NULL DEFAULT 'BUY',
     order_type          VARCHAR(50) NOT NULL DEFAULT '0',
     price               NUMERIC(38, 18) NOT NULL DEFAULT 0,
@@ -163,25 +195,19 @@ CREATE TABLE IF NOT EXISTS trade_orders (
     status              VARCHAR(100) NOT NULL DEFAULT 'created',
     request_id          VARCHAR(128) NOT NULL UNIQUE,
     info                JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CONSTRAINT fk_trade_orders_parent_order
-    FOREIGN KEY (parent_order_id)
-    REFERENCES b_orders(id)
-    ON DELETE CASCADE
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_orders_parent ON trade_orders(parent_order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_orders_parent ON trade_orders(parent_order_guid);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_orders_request_id ON trade_orders(request_id);
 CREATE INDEX IF NOT EXISTS idx_trade_orders_status ON trade_orders(status);
-CREATE INDEX IF NOT EXISTS idx_trade_orders_symbol_status ON trade_orders(symbol_id, status);
+CREATE INDEX IF NOT EXISTS idx_trade_orders_symbol_status ON trade_orders(option_guid, status);
 
-CREATE TABLE IF NOT EXISTS sub_orders (
+CREATE TABLE IF NOT EXISTS sub_orders(
     guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
-    parent_order_id     VARCHAR(300) NOT NULL,
-    symbol_id           INTEGER NOT NULL DEFAULT 0,
-    exchange_id         INTEGER NOT NULL DEFAULT 0,
-    api_account         VARCHAR(100) DEFAULT 'default',
-    virtual_account_id  BIGINT,
+    parent_order_guid   VARCHAR(500) NOT NULL,
+    option_guid         UINT256 NOT NULL DEFAULT 0,
+    exchange_guid       VARCHAR(500) NOT NULL DEFAULT '0',
     side                VARCHAR(100) NOT NULL DEFAULT 'BUY',
     order_type          VARCHAR(50) NOT NULL DEFAULT '0',
     price               NUMERIC(38, 18) NOT NULL DEFAULT 0,
@@ -199,36 +225,69 @@ CREATE TABLE IF NOT EXISTS sub_orders (
     request_id          VARCHAR(128) NOT NULL DEFAULT '',
     rebalance_id        VARCHAR(128) NOT NULL DEFAULT '',
     info                JSONB NOT NULL DEFAULT '{}'::jsonb,
-    retry_times         INTEGER NOT NULL DEFAULT 0,
-    step                INTEGER NOT NULL,
+    retry_times         UINT256 NOT NULL DEFAULT 0,
+    step                UINT256 NOT NULL,
     trade_type          VARCHAR(64),
     trade_amount        NUMERIC(38, 18),
     policy_cls_name     VARCHAR(128) NOT NULL DEFAULT '',
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CONSTRAINT fk_sub_orders_parent
-    FOREIGN KEY (parent_order_id)
-    REFERENCES b_orders(id)
-    ON DELETE CASCADE,
-    CONSTRAINT fk_sub_orders_virtual_account
-    FOREIGN KEY (virtual_account_id)
-    REFERENCES virtual_accounts(id)
-    ON DELETE SET NULL
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_sub_orders_parent ON sub_orders(parent_order_id);
+CREATE INDEX IF NOT EXISTS idx_sub_orders_parent ON sub_orders(parent_order_guid);
 CREATE INDEX IF NOT EXISTS idx_sub_orders_status ON sub_orders(status);
-CREATE INDEX IF NOT EXISTS idx_sub_orders_virtual_account ON sub_orders(virtual_account_id);
 CREATE INDEX IF NOT EXISTS idx_sub_orders_step ON sub_orders(step);
 CREATE INDEX IF NOT EXISTS idx_sub_orders_trade_type ON sub_orders(trade_type);
-CREATE INDEX IF NOT EXISTS idx_sub_orders_exchange_status ON sub_orders(exchange_id, status);
+CREATE INDEX IF NOT EXISTS idx_sub_orders_exchange_status ON sub_orders(exchange_guid, status);
+
+CREATE TABLE stat_order (
+    guid                  TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    option_guid           UINT256 NOT NULL DEFAULT 0,
+    order_type            VARCHAR(100) NOT NULL DEFAULT '0',
+    buy_price             NUMERIC(32,16) NOT NULL DEFAULT 0,
+    sell_price            NUMERIC(32,16) NOT NULL DEFAULT 0,
+    buy_size              NUMERIC(32,16) NOT NULL DEFAULT 0,
+    sell_size             NUMERIC(32,16) NOT NULL DEFAULT 0,
+    net_size              NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_normal_size    NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_abnormal_size  NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_total_size     NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_normal_price   NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_abnormal_price NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_total_price    NUMERIC(32,16) NOT NULL DEFAULT 0,
+    dealed_fee            NUMERIC(32,16) NOT NULL DEFAULT 0,
+    calculated_profit     VARCHAR(100) NOT NULL DEFAULT 'uncalculate',
+    calculated_effect     VARCHAR(100) NOT NULL DEFAULT 'uncalculate',
+    calculated_risk       VARCHAR(100) NOT NULL DEFAULT 'uncalculate',
+    finished_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    normal_at             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_stat_order_finished_at ON stat_order(finished_at);
+
+CREATE TABLE fiat_snapshot (
+    guid                  TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    period                UINT256 NOT NULL,
+    fee_in                NUMERIC(32,16) NOT NULL DEFAULT 0,
+    price_in              NUMERIC(32,16) NOT NULL DEFAULT 0,
+    slot_price_in         NUMERIC(32,16) NOT NULL DEFAULT 0,
+    slot_order_fee_in     NUMERIC(32,16) NOT NULL DEFAULT 0,
+    total_pos_remove_in   NUMERIC(32,16) NOT NULL DEFAULT 0,
+    fee_inp               NUMERIC(32,16) NOT NULL DEFAULT 0,
+    price_inp             NUMERIC(32,16) NOT NULL DEFAULT 0,
+    slot_price_inp        NUMERIC(32,16) NOT NULL DEFAULT 0,
+    slot_order_fee_inp    NUMERIC(32,16) NOT NULL DEFAULT 0,
+    total_pos_remove_inp  NUMERIC(32,16) NOT NULL DEFAULT 0,
+    created_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_fiat_snapshot_period ON fiat_snapshot(period);
+
 
 CREATE TABLE IF NOT EXISTS assets_debt_snapshots (
-    id                      BIGSERIAL PRIMARY KEY,
+    guid                    TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
     block_mark              VARCHAR(128) NOT NULL DEFAULT '',
-    coin_name               VARCHAR(100) NOT NULL DEFAULT '',
-    exchange_assets         NUMERIC(38, 18) NOT NULL DEFAULT 0,
-    vendor_assets           NUMERIC(38, 18) NOT NULL DEFAULT 0,
-    exchange_futures        NUMERIC(38, 18) NOT NULL DEFAULT 0,
+    option_guid             VARCHAR(500) NOT NULL DEFAULT '',
     total_uncollected       NUMERIC(38, 18) NOT NULL DEFAULT 0,
     uncollected             NUMERIC(38, 18) NOT NULL DEFAULT 0,
     uncollected_mm          NUMERIC(38, 18) NOT NULL DEFAULT 0,
@@ -243,21 +302,17 @@ CREATE TABLE IF NOT EXISTS assets_debt_snapshots (
     total_assets            NUMERIC(38, 18) NOT NULL DEFAULT 0,
     total_debts             NUMERIC(38, 18) NOT NULL DEFAULT 0,
     assets_debts            NUMERIC(38, 18) NOT NULL DEFAULT 0,
-    info                    JSONB,
-    created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_block ON assets_debt_snapshots(block_mark);
-CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_coin ON assets_debt_snapshots(coin_name);
-CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_block_coin ON assets_debt_snapshots(block_mark, coin_name);
+CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_coin ON assets_debt_snapshots(option_guid);
+CREATE INDEX IF NOT EXISTS idx_assets_debt_snapshots_block_coin ON assets_debt_snapshots(block_mark, option_guid);
 
 CREATE TABLE IF NOT EXISTS assets_debt_daily (
-    id                  BIGSERIAL PRIMARY KEY,
+    guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
     daily_mark          VARCHAR(128) NOT NULL DEFAULT '',
-    coin_name           VARCHAR(100) NOT NULL DEFAULT '',
-    exchange_assets     NUMERIC(38, 18) NOT NULL DEFAULT 0,
-    vendor_assets       NUMERIC(38, 18) NOT NULL DEFAULT 0,
-    exchange_futures    NUMERIC(38, 18) NOT NULL DEFAULT 0,
+    option_guid         VARCHAR(100) NOT NULL DEFAULT '',
     uncollected         NUMERIC(38, 18) NOT NULL DEFAULT 0,
     uncollected_fee     NUMERIC(38, 18) NOT NULL DEFAULT 0,
     unpaid              NUMERIC(38, 18) NOT NULL DEFAULT 0,
@@ -265,8 +320,36 @@ CREATE TABLE IF NOT EXISTS assets_debt_daily (
     total_debts         NUMERIC(38, 18) NOT NULL DEFAULT 0,
     assets_debts        NUMERIC(38, 18) NOT NULL DEFAULT 0,
     status              VARCHAR(100) NOT NULL DEFAULT 'unconfirmed',
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-CREATE UNIQUE INDEX IF NOT EXISTS uq_assets_debt_daily_mark_coin ON assets_debt_daily(daily_mark, coin_name);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_assets_debt_daily_mark_coin ON assets_debt_daily(daily_mark, option_guid);
 CREATE INDEX IF NOT EXISTS idx_assets_debt_daily_status ON assets_debt_daily(status);
+
+CREATE TABLE IF NOT EXISTS period_profit (
+    guid                TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    period_time_mark    VARCHAR(128) NOT NULL DEFAULT '',
+    option_guid         VARCHAR(500) NOT NULL DEFAULT '',
+    gain_loss           DECIMAL(32,16) NOT NULL DEFAULT 0,
+    profit_type         VARCHAR(64) NOT NULL DEFAULT 'daily',
+    status              VARCHAR(64) NOT NULL DEFAULT 'unconfirmed',
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_period_profit_period_time_mark ON period_profit(period_time_mark);
+
+
+CREATE TABLE IF NOT EXISTS profit_settle_record (
+    guid               TEXT PRIMARY KEY DEFAULT replace(uuid_generate_v4()::text, '-', ''),
+    cycle              VARCHAR(100) NOT NULL DEFAULT '',
+    option_guid        VARCHAR(500) NOT NULL DEFAULT '',
+    user_guid          VARCHAR(500) NOT NULL DEFAULT '',
+    comfirmed_income   DECIMAL(32,16) NOT NULL DEFAULT 0,
+    collected_income   DECIMAL(32,16) NOT NULL DEFAULT 0,
+    collectable_income DECIMAL(32,16) NOT NULL DEFAULT 0,
+    status             VARCHAR(64) NOT NULL DEFAULT 'confirmed',
+    created_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_profit_settle_record_cycle ON profit_settle_record(cycle);
+
