@@ -13,15 +13,29 @@ import (
 	"github.com/dapplink-labs/event-market-maker/common/retry"
 	"github.com/dapplink-labs/event-market-maker/config"
 	"github.com/dapplink-labs/event-market-maker/database/backend"
+	"github.com/dapplink-labs/event-market-maker/database/market_maker"
 )
 
 type DB struct {
-	gorm            *gorm.DB
-	BackendAdmin    backend.AdminDB
-	BackendAuth     backend.AuthDB
-	BackendRole     backend.RoleDB
-	BackendRoleAuth backend.RoleAuthDB
-	BackendSysLog   backend.SysLogDB
+	gorm                       *gorm.DB
+	BackendAdmin               backend.AdminDB
+	BackendAuth                backend.AuthDB
+	BackendRole                backend.RoleDB
+	BackendRoleAuth            backend.RoleAuthDB
+	BackendSysLog              backend.SysLogDB
+	MarketMakerExchange        market_maker.ExchangeDB
+	MarketMakerOption          market_maker.OptionDB
+	MarketMakerSubOption       market_maker.SubOptionDB
+	MarketMakerBorder          market_maker.BorderDB
+	MarketMakerDustOrders      market_maker.DustOrdersDB
+	MarketMakerTradeOrders     market_maker.TradeOrdersDB
+	MarketMakerSubOrders       market_maker.SubOrdersDB
+	MarketMakerStatOrder       market_maker.StatOrderDB
+	MarketMakerFiatSnapshot    market_maker.FiatSnapshotDB
+	MarketMakerAssetsDebtSnap  market_maker.AssetsDebtSnapshotsDB
+	MarketMakerAssetsDebtDaily market_maker.AssetsDebtDailyDB
+	MarketMakerPeriodProfit    market_maker.PeriodProfitDB
+	MarketMakerProfitSettle    market_maker.ProfitSettleRecordDB
 }
 
 func NewDB(ctx context.Context, dbConfig config.DBConfig) (*DB, error) {
@@ -54,12 +68,25 @@ func NewDB(ctx context.Context, dbConfig config.DBConfig) (*DB, error) {
 	}
 
 	db := &DB{
-		gorm:            gorms,
-		BackendAdmin:    backend.NewAdminDB(gorms),
-		BackendAuth:     backend.NewAuthDB(gorms),
-		BackendRole:     backend.NewRoleDB(gorms),
-		BackendRoleAuth: backend.NewRoleAuthDB(gorms),
-		BackendSysLog:   backend.NewSysLogDB(gorms),
+		gorm:                       gorms,
+		BackendAdmin:               backend.NewAdminDB(gorms),
+		BackendAuth:                backend.NewAuthDB(gorms),
+		BackendRole:                backend.NewRoleDB(gorms),
+		BackendRoleAuth:            backend.NewRoleAuthDB(gorms),
+		BackendSysLog:              backend.NewSysLogDB(gorms),
+		MarketMakerExchange:        market_maker.NewExchangeDB(gorms),
+		MarketMakerOption:          market_maker.NewOptionDB(gorms),
+		MarketMakerSubOption:       market_maker.NewSubOptionDB(gorms),
+		MarketMakerBorder:          market_maker.NewBorderDB(gorms),
+		MarketMakerDustOrders:      market_maker.NewDustOrdersDB(gorms),
+		MarketMakerTradeOrders:     market_maker.NewTradeOrdersDB(gorms),
+		MarketMakerSubOrders:       market_maker.NewSubOrdersDB(gorms),
+		MarketMakerStatOrder:       market_maker.NewStatOrderDB(gorms),
+		MarketMakerFiatSnapshot:    market_maker.NewFiatSnapshotDB(gorms),
+		MarketMakerAssetsDebtSnap:  market_maker.NewAssetsDebtSnapshotsDB(gorms),
+		MarketMakerAssetsDebtDaily: market_maker.NewAssetsDebtDailyDB(gorms),
+		MarketMakerPeriodProfit:    market_maker.NewPeriodProfitDB(gorms),
+		MarketMakerProfitSettle:    market_maker.NewProfitSettleRecordDB(gorms),
 	}
 	return db, nil
 }
@@ -67,12 +94,25 @@ func NewDB(ctx context.Context, dbConfig config.DBConfig) (*DB, error) {
 func (db *DB) Transaction(fn func(db *DB) error) error {
 	return db.gorm.Transaction(func(tx *gorm.DB) error {
 		txDB := &DB{
-			gorm:            tx,
-			BackendAdmin:    backend.NewAdminDB(tx),
-			BackendAuth:     backend.NewAuthDB(tx),
-			BackendRole:     backend.NewRoleDB(tx),
-			BackendRoleAuth: backend.NewRoleAuthDB(tx),
-			BackendSysLog:   backend.NewSysLogDB(tx),
+			gorm:                       tx,
+			BackendAdmin:               backend.NewAdminDB(tx),
+			BackendAuth:                backend.NewAuthDB(tx),
+			BackendRole:                backend.NewRoleDB(tx),
+			BackendRoleAuth:            backend.NewRoleAuthDB(tx),
+			BackendSysLog:              backend.NewSysLogDB(tx),
+			MarketMakerExchange:        market_maker.NewExchangeDB(tx),
+			MarketMakerOption:          market_maker.NewOptionDB(tx),
+			MarketMakerSubOption:       market_maker.NewSubOptionDB(tx),
+			MarketMakerBorder:          market_maker.NewBorderDB(tx),
+			MarketMakerDustOrders:      market_maker.NewDustOrdersDB(tx),
+			MarketMakerTradeOrders:     market_maker.NewTradeOrdersDB(tx),
+			MarketMakerSubOrders:       market_maker.NewSubOrdersDB(tx),
+			MarketMakerStatOrder:       market_maker.NewStatOrderDB(tx),
+			MarketMakerFiatSnapshot:    market_maker.NewFiatSnapshotDB(tx),
+			MarketMakerAssetsDebtSnap:  market_maker.NewAssetsDebtSnapshotsDB(tx),
+			MarketMakerAssetsDebtDaily: market_maker.NewAssetsDebtDailyDB(tx),
+			MarketMakerPeriodProfit:    market_maker.NewPeriodProfitDB(tx),
+			MarketMakerProfitSettle:    market_maker.NewProfitSettleRecordDB(tx),
 		}
 		return fn(txDB)
 	})
