@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+
 	"github.com/dapplink-labs/event-market-maker/services/api"
 
 	"github.com/ethereum/go-ethereum/log"
@@ -11,6 +12,10 @@ import (
 	"github.com/dapplink-labs/event-market-maker/common/opio"
 	"github.com/dapplink-labs/event-market-maker/config"
 	"github.com/dapplink-labs/event-market-maker/database"
+
+	"github.com/dapplink-labs/event-market-maker/crawler"
+	"github.com/dapplink-labs/event-market-maker/quote_processor"
+	"github.com/dapplink-labs/event-market-maker/redis"
 )
 
 var (
@@ -65,6 +70,47 @@ func runApi(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, erro
 	return api.NewApi(ctx.Context, cfg)
 }
 
+func runFetcher(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, error) {
+	log.Info("running option chain fetcher...")
+
+	cfg, err := config.New(ctx.String(ConfigFlag.Name))
+	if err != nil {
+		log.Error("failed to load config", "err", err)
+		return nil, err
+	}
+
+	redisClient, err := redis.New(redis.Config(cfg.RedisConfig))
+	if err != nil {
+		log.Error("failed to connect to redis", "err", err)
+		return nil, err
+	}
+
+	fetcher := crawler.NewBrokerFetcher(redisClient)
+
+	// 返回一个 Lifecycle，让 cliapp 框架管理生命周期
+	return fetcher, nil
+}
+
+func runProcessor(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, error) {
+	log.Info("running quote processor...")
+
+	cfg, err := config.New(ctx.String(ConfigFlag.Name))
+	if err != nil {
+		log.Error("failed to load config", "err", err)
+		return nil, err
+	}
+
+	redisClient, err := redis.New(redis.Config(cfg.RedisConfig))
+	if err != nil {
+		log.Error("failed to connect to redis", "err", err)
+		return nil, err
+	}
+
+	processor := quote_processor.NewQuoteProcessor(redisClient)
+
+	return processor, nil
+}
+
 func NewCli() *cli.App {
 	flags := []cli.Flag{ConfigFlag}
 	migrationFlags := []cli.Flag{MigrationsFlag, ConfigFlag}
@@ -90,6 +136,18 @@ func NewCli() *cli.App {
 				Flags:       migrationFlags,
 				Description: "Run market maker database migrations",
 				Action:      runMigrations,
+			},
+			{
+				Name:        "fetcher",
+				Flags:       flags,
+				Description: "Run option chain data fetcher (collects full chain ticker from exchanges to Redis)",
+				Action:      cliapp.LifecycleCmd(runFetcher),
+			},
+			{
+				Name:        "processor",
+				Flags:       flags,
+				Description: "Run quote processor (processes raw tickers into structured data for serving)",
+				Action:      cliapp.LifecycleCmd(runProcessor),
 			},
 			{
 				Name:        "version",

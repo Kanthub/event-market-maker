@@ -57,6 +57,14 @@ func (c *Client) Incr(ctx context.Context, key string) (int64, error) {
 	return c.rdb.Incr(ctx, key).Result()
 }
 
+func (c *Client) SMembers(ctx context.Context, key string) ([]string, error) {
+	return c.rdb.SMembers(ctx, key).Result()
+}
+
+func (c *Client) HSet(ctx context.Context, key string, values ...interface{}) error {
+	return c.rdb.HSet(ctx, key, values...).Err()
+}
+
 func (c *Client) ZAdd(ctx context.Context, key string, score float64, member any) error {
 	return c.rdb.ZAdd(ctx, key, redis.Z{
 		Score:  score,
@@ -74,4 +82,15 @@ func (c *Client) TryLock(ctx context.Context, key string, value string, expirati
 
 func (c *Client) Unlock(ctx context.Context, key string) error {
 	return c.rdb.Del(ctx, key).Err()
+}
+
+func (c *Client) Pipeline() redis.Pipeliner {
+	return c.rdb.Pipeline()
+}
+func (c *Client) Publish(ctx context.Context, channel string, message interface{}) error {
+	return c.rdb.Publish(ctx, channel, message).Err()
+}
+
+func (c *Client) Subscribe(ctx context.Context, channels ...string) *redis.PubSub {
+	return c.rdb.Subscribe(ctx, channels...)
 }

@@ -14,10 +14,12 @@ import (
 	"github.com/dapplink-labs/event-market-maker/database"
 	"github.com/dapplink-labs/event-market-maker/metrics"
 	"github.com/dapplink-labs/event-market-maker/policies"
+	"github.com/dapplink-labs/event-market-maker/redis"
 )
 
 type MarkerMaker struct {
 	DB                  *database.DB
+	Redis               *redis.Client
 	metricsServer       *httputil.HTTPServer
 	metricsRegistry     *prometheus.Registry
 	marketMakerMetrics  *metrics.MarketMakerMetrics
@@ -28,7 +30,7 @@ type MarkerMaker struct {
 }
 
 func NewMarkerMaker(ctx context.Context, cfg *config.Config, shutdown context.CancelCauseFunc) (*MarkerMaker, error) {
-	log.Info("New phoenix services start️ 🕖")
+	log.Info("New event market maker services start️ 🕖")
 
 	metricsRegistry := metrics.NewRegistry()
 
@@ -71,7 +73,7 @@ func (as *MarkerMaker) Stop(ctx context.Context) error {
 	}
 	as.stopped.Store(true)
 
-	log.Info("phoenix services stopped")
+	log.Info("event market maker services stopped")
 
 	return result
 }
@@ -94,6 +96,10 @@ func (as *MarkerMaker) initFromConfig(ctx context.Context, cfg *config.Config) e
 		log.Error("start metrics server fail", "err", err)
 		return err
 	}
+
+	if err := as.initRedis(ctx, cfg.RedisConfig); err != nil {
+		return fmt.Errorf("failed to init redis: %w", err)
+	}
 	return nil
 }
 
@@ -114,6 +120,20 @@ func (as *MarkerMaker) startMetricsServer(cfg config.ServerConfig) error {
 	}
 	as.metricsServer = srv
 	log.Info("metrics server started", "port", cfg.Port, "addr", srv.Addr())
+	return nil
+}
+
+func (as *MarkerMaker) initRedis(ctx context.Context, cfg config.RedisConfig) error {
+	redisClient, err := redis.New(redis.Config{
+		Address:  cfg.Address,
+		Password: cfg.Password,
+		DB:       cfg.DB,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to connect to redis: %w", err)
+	}
+	as.Redis = redisClient
+	log.Info("Init redis success")
 	return nil
 }
 
