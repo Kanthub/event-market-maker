@@ -1,0 +1,150 @@
+[32mINFO [0m[01-15|22:02:40.711] running option chain fetcher and orderbook aggregator...
+[32mINFO [0m[01-15|22:02:40.714] orderbook aggregator started successfully....
+[Fetcher] Initializing Orchestrator...
+[Fetcher] [okx] Synced 1228 active instruments
+[Fetcher] [bybit] Synced 1320 active instruments
+[Fetcher] Orchestrator Started
+[Fetcher] [OKX-Trade-1] Subscribed to 307 instruments (tickers only)
+[Fetcher] [OKX-Ticker-1] Subscribed to 614 symbols (OI) and unique families (Summary)
+[Fetcher] [OKX-Book-2] Subscribed to 307 instruments (books)
+[Fetcher] [OKX-Book-1] Subscribed to 307 instruments (books)
+[Fetcher] [OKX-Book-0] Subscribed to 307 instruments (books)
+[Fetcher] [OKX-Trade-3] Subscribed to 307 instruments (tickers only)
+[Fetcher] [OKX-Trade-0] Subscribed to 307 instruments (tickers only)
+[Fetcher] [OKX-Trade-2] Subscribed to 307 instruments (tickers only)
+[Fetcher] [OKX-Ticker-0] Subscribed to 614 symbols (OI) and unique families (Summary)
+[Fetcher] [Bybit-Book-3] Subscribed to 330 instruments (orderbook.25)
+[Fetcher] [Bybit-Book-1] Subscribed to 330 instruments (orderbook.25)
+[Fetcher] [Bybit-Book-0] Subscribed to 330 instruments (orderbook.25)
+[Fetcher] [Bybit-Book-2] Subscribed to 330 instruments (orderbook.25)
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Subscribed to 307 instruments (books)
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [Bybit-Trade-1] Subscribed to 660 symbols (Tickers + BBO)
+[Fetcher] [Bybit-Trade-0] Subscribed to 660 symbols (Tickers + BBO)
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-3] Flushing 307 BBOs
+[Fetcher] [OKX-Book-1] Flushing 307 BBOs
+[Fetcher] [OKX-Book-2] Flushing 307 BBOs
+[Fetcher] [OKX-Book-0] Flushing 307 BBOs
+[Fetcher] Stopped gracefully

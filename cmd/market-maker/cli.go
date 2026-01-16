@@ -14,6 +14,7 @@ import (
 	"github.com/dapplink-labs/event-market-maker/database"
 
 	"github.com/dapplink-labs/event-market-maker/crawler"
+	"github.com/dapplink-labs/event-market-maker/orderbook"
 	"github.com/dapplink-labs/event-market-maker/quote_processor"
 	"github.com/dapplink-labs/event-market-maker/redis"
 )
@@ -71,7 +72,7 @@ func runApi(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, erro
 }
 
 func runFetcher(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, error) {
-	log.Info("running option chain fetcher...")
+	log.Info("running option chain fetcher and orderbook aggregator...")
 
 	cfg, err := config.New(ctx.String(ConfigFlag.Name))
 	if err != nil {
@@ -87,8 +88,12 @@ func runFetcher(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, 
 
 	fetcher := crawler.NewBrokerFetcher(redisClient)
 
-	// 返回一个 Lifecycle，让 cliapp 框架管理生命周期
-	return fetcher, nil
+	aggregator := orderbook.NewAggregator(redisClient)
+
+	return &crawler.FetcherWithAggregator{
+		Fetcher:    fetcher,
+		Aggregator: aggregator,
+	}, nil
 }
 
 func runProcessor(ctx *cli.Context, _ context.CancelCauseFunc) (cliapp.Lifecycle, error) {

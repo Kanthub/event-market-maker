@@ -8,7 +8,9 @@ import (
 	"time"
 
 	ccxt "github.com/ccxt/ccxt/go/v4"
+	"github.com/dapplink-labs/event-market-maker/common/cliapp"
 	"github.com/dapplink-labs/event-market-maker/common/rediskeys"
+	"github.com/dapplink-labs/event-market-maker/orderbook"
 	"github.com/dapplink-labs/event-market-maker/redis"
 )
 
@@ -16,6 +18,35 @@ const (
 	TickerShardCount    = 2
 	OrderbookShardCount = 4
 )
+
+// ========== FetcherWithAggregator ===============
+
+// Wrapper to manage both Fetcher and Aggregator lifecycle
+type FetcherWithAggregator struct {
+	Fetcher    cliapp.Lifecycle
+	Aggregator *orderbook.Aggregator
+}
+
+func (fa *FetcherWithAggregator) Start(ctx context.Context) error {
+	// Start Aggregator first (it listens to channels)
+	// It relies on ctx cancellation to stop.
+	fa.Aggregator.Start(ctx)
+
+	// Start Fetcher (Producer)
+	return fa.Fetcher.Start(ctx)
+}
+
+func (fa *FetcherWithAggregator) Stop(ctx context.Context) error {
+	// Stop Fetcher
+	// Aggregator stops when ctx is cancelled by the runtime
+	return fa.Fetcher.Stop(ctx)
+}
+
+func (fa *FetcherWithAggregator) Stopped() bool {
+	return fa.Fetcher.Stopped()
+}
+
+// ========================== Fetcher ==========================
 
 // Fetcher defines the interface for ANY component that can be started and stopped.
 type Fetcher interface {
@@ -105,8 +136,11 @@ func (f *BrokerFetcher) bootFetchers(ctx context.Context) error {
 	if err != nil {
 		fmt.Printf("[Fetcher] Sync OKX failed: %v\n", err)
 	}
-	// Extract Underlyings
 	okxUnderlyings := f.extractUnderlyings(okxSymbols)
+	_ = okxUnderlyings // Suppress unused for logic keeping or completely remove logic if possible.
+	// Actually, we don't use it anymore at all.
+	// But extractUnderlyings might be useful?
+	// Let's just remove the assignment.
 
 	// 2. Sync Metadata Bybit
 	bybitSymbols, err := f.syncInstruments(ctx, "bybit")
@@ -115,15 +149,27 @@ func (f *BrokerFetcher) bootFetchers(ctx context.Context) error {
 	}
 
 	// 3. Start Fetchers
-	// OKX Ticker (Sharded by underlying?)
-	// User said Ticker: "Use underlyings". Sharding OK for generic list.
-	// opt-summary in OKX is per underlying.
-	okxTickShards := ShardSymbols(okxUnderlyings, TickerShardCount)
+	// OKX Ticker (Risk: Summary + OI)
+	// We pass ALL symbols because Open Interest channel requires instId.
+	// The fetcher will internally derive families for opt-summary.
+	okxTickShards := ShardSymbols(okxSymbols, TickerShardCount)
 	for i, sh := range okxTickShards {
 		if len(sh) == 0 {
 			continue
 		}
 		ft := NewOkxTickerFetcher(f.redisClient, i, TickerShardCount)
+		ft.Start(ctx, sh)
+		f.activeFetchers = append(f.activeFetchers, ft)
+	}
+
+	// OKX Trade (Books Source, Sharded by Symbol)
+	// We use OrderbookShardCount because we subscribe to per-symbol books, which is high volume.
+	okxTradeShards := ShardSymbols(okxSymbols, OrderbookShardCount)
+	for i, sh := range okxTradeShards {
+		if len(sh) == 0 {
+			continue
+		}
+		ft := NewOkxTradeFetcher(f.redisClient, i, OrderbookShardCount)
 		ft.Start(ctx, sh)
 		f.activeFetchers = append(f.activeFetchers, ft)
 	}
@@ -134,7 +180,7 @@ func (f *BrokerFetcher) bootFetchers(ctx context.Context) error {
 		if len(sh) == 0 {
 			continue
 		}
-		ft := NewOkxOrderbookFetcher(f.redisClient, i)
+		ft := NewOkxOrderbookFetcher(f.redisClient, i, OrderbookShardCount)
 		ft.Start(ctx, sh)
 		f.activeFetchers = append(f.activeFetchers, ft)
 	}
@@ -156,7 +202,7 @@ func (f *BrokerFetcher) bootFetchers(ctx context.Context) error {
 		if len(sh) == 0 {
 			continue
 		}
-		ft := NewBybitOrderbookFetcher(f.redisClient, i)
+		ft := NewBybitOrderbookFetcher(f.redisClient, i, OrderbookShardCount)
 		ft.Start(ctx, sh)
 		f.activeFetchers = append(f.activeFetchers, ft)
 	}

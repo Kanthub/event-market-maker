@@ -65,6 +65,10 @@ func (c *Client) HSet(ctx context.Context, key string, values ...interface{}) er
 	return c.rdb.HSet(ctx, key, values...).Err()
 }
 
+func (c *Client) HGetAll(ctx context.Context, key string) (map[string]string, error) {
+	return c.rdb.HGetAll(ctx, key).Result()
+}
+
 func (c *Client) ZAdd(ctx context.Context, key string, score float64, member any) error {
 	return c.rdb.ZAdd(ctx, key, redis.Z{
 		Score:  score,
